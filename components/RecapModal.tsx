@@ -3,6 +3,7 @@
 import { LoaderCircle, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatMinutes } from "@/lib/duration";
+import { UPGRADE_REQUIRED } from "@/lib/plans";
 import {
   MAX_NOTE_LENGTH,
   type RecapRequest,
@@ -20,6 +21,7 @@ type RecapModalProps = {
   /** Resets the timer once the session is over. */
   onReset: () => void;
   onSaved: () => void;
+  onUpgradeRequired: () => void;
   onClose: () => void;
 };
 
@@ -45,6 +47,7 @@ export function RecapModal({
   durationMinutes,
   onReset,
   onSaved,
+  onUpgradeRequired,
   onClose,
 }: RecapModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -74,6 +77,10 @@ export function RecapModal({
       rawNote: note.trim(),
     });
     setIsSaving(false);
+    if (failure === UPGRADE_REQUIRED) {
+      onUpgradeRequired();
+      return;
+    }
     if (failure) {
       setError(failure);
       return;

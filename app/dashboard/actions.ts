@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { generateInviteCode, normalizeInviteCode } from "@/lib/invite-code";
+import { UPGRADE_REQUIRED } from "@/lib/plans";
 import { createClient } from "@/utils/supabase/server";
 
 const UNIQUE_VIOLATION = "23505";
@@ -44,6 +45,8 @@ export async function createRoom(
 
     if (data) {
       roomId = data.id;
+    } else if (error.message === UPGRADE_REQUIRED) {
+      return { upgradeRequired: true };
     } else if (error.code !== UNIQUE_VIOLATION) {
       console.error("Could not create room:", error.message);
       break;

@@ -6,6 +6,7 @@ import { useMyTimer } from "@/hooks/use-my-timer";
 import { useNow } from "@/hooks/use-now";
 import { useRoomPeople } from "@/hooks/use-room-people";
 import { useRoomSessions } from "@/hooks/use-room-sessions";
+import { FREE_DAILY_RECAPS } from "@/lib/plans";
 import type { RoomPerson } from "@/lib/room-members";
 import {
   elapsedSeconds,
@@ -19,6 +20,7 @@ import { RecapModal } from "./RecapModal";
 import { RoomTabs, type RoomTab } from "./room-tabs";
 import { secondaryButton } from "./styles";
 import { TimerControls } from "./timer-controls";
+import { UpgradeModal } from "./UpgradeModal";
 
 const STATUS_ORDER: Record<SessionStatus, number> = {
   running: 0,
@@ -71,6 +73,8 @@ export function RoomTimers({
   const [activeTab, setActiveTab] = useState<RoomTab>("timers");
   const [isRecapOpen, setIsRecapOpen] = useState(false);
 
+  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
+
   // Pausing keeps time spent writing the note out of the session, and means
   // the time isn't lost if the page closes before the recap is saved.
   function handleFinish() {
@@ -121,6 +125,7 @@ export function RoomTimers({
           <PeerCard
             key={peer.id}
             name={peer.name}
+            isPro={peer.isPro}
             isCurrentUser={peer.id === currentUserId}
             status={peer.timer.status}
             time={showTime(peer.timer)}
@@ -149,7 +154,18 @@ export function RoomTimers({
         durationMinutes={Math.round(elapsedSeconds(timer, now) / 60)}
         onReset={reset}
         onSaved={() => setActiveTab("recaps")}
+        onUpgradeRequired={() => {
+          setIsRecapOpen(false);
+          setIsUpgradeOpen(true);
+        }}
         onClose={() => setIsRecapOpen(false)}
+      />
+
+      <UpgradeModal
+        isOpen={isUpgradeOpen}
+        title="You've used today's free recaps"
+        body={`The free plan includes ${FREE_DAILY_RECAPS} AI recaps a day and resets at midnight India time. Your note and time are still here: tap Finish Session to go back to them.`}
+        onClose={() => setIsUpgradeOpen(false)}
       />
 
       <RoomTabs

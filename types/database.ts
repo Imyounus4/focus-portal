@@ -50,6 +50,16 @@ export type Recap = {
   created_at: string;
 };
 
+export type PaymentEvent = {
+  event_id: string;
+  event_type: string;
+  payment_id: string | null;
+  order_id: string | null;
+  user_id: string | null;
+  amount: number | null;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -61,10 +71,12 @@ export type Database = {
         Recap,
         "room_id" | "user_id" | "duration_minutes" | "raw_note"
       >;
+      payment_events: Table<PaymentEvent, "event_id" | "event_type">;
     };
     Views: Record<never, never>;
     Functions: {
       join_room: { Args: { code: string }; Returns: string | null };
+      recaps_left_today: { Args: Record<never, never>; Returns: number | null };
       leave_room: { Args: { target_room_id: string }; Returns: undefined };
       remove_room_member: {
         Args: { target_room_id: string; target_user_id: string };

@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { InstallHint } from "@/components/install-hint";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
+const title = "Focus Portal: study together in live focus rooms";
+const description =
+  "Study together in live focus rooms and get clean AI recaps of every session.";
+
 export const metadata: Metadata = {
-  title: { default: "Focus Portal", template: "%s | Focus Portal" },
-  description:
-    "Study together in live focus rooms and get clean AI recaps of every session.",
+  metadataBase: getSiteUrl(),
+  title: { default: title, template: "%s | Focus Portal" },
+  description,
+  // The preview image comes from app/opengraph-image.png.
+  openGraph: { type: "website", siteName: "Focus Portal", title, description },
+  twitter: { card: "summary_large_image", title, description },
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",

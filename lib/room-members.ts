@@ -5,6 +5,7 @@ export type RoomPerson = {
   id: string;
   name: string;
   avatarUrl: string | null;
+  isPro: boolean;
 };
 
 export const UNNAMED_MEMBER = "Unnamed member";
@@ -27,7 +28,7 @@ export async function loadRoomMembers(
   const ids = members.data.map((member) => member.user_id);
   const profiles = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, is_pro")
     .in("id", ids);
   if (profiles.error) {
     console.error("Could not load names:", profiles.error.message);
@@ -38,5 +39,6 @@ export async function loadRoomMembers(
     id,
     name: byId.get(id)?.display_name || UNNAMED_MEMBER,
     avatarUrl: byId.get(id)?.avatar_url ?? null,
+    isPro: byId.get(id)?.is_pro === true,
   }));
 }

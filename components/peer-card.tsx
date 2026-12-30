@@ -1,14 +1,22 @@
 import type { SessionStatus } from "@/types/database";
+import { ProBadge } from "./pro-badge";
 import { StatusBadge } from "./status-badge";
 
 type PeerCardProps = {
   name: string;
+  isPro: boolean;
   isCurrentUser: boolean;
   status: SessionStatus;
   time: string;
 };
 
-export function PeerCard({ name, isCurrentUser, status, time }: PeerCardProps) {
+export function PeerCard({
+  name,
+  isPro,
+  isCurrentUser,
+  status,
+  time,
+}: PeerCardProps) {
   const initial = Array.from(name)[0]?.toUpperCase();
 
   return (
@@ -20,9 +28,12 @@ export function PeerCard({ name, isCurrentUser, status, time }: PeerCardProps) {
         {initial}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">
-          {name}
-          {isCurrentUser && " (you)"}
+        <p className="flex items-center gap-2 font-medium">
+          <span className="truncate">
+            {name}
+            {isCurrentUser && " (you)"}
+          </span>
+          {isPro && <ProBadge />}
         </p>
         <StatusBadge status={status} />
       </div>

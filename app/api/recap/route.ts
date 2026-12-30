@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateRecap, type GeneratedRecap } from "@/lib/gemini-recap";
+import { UPGRADE_REQUIRED } from "@/lib/plans";
 import {
   MAX_NOTE_LENGTH,
   type RecapRequest,
@@ -60,6 +61,15 @@ export async function POST(request: Request) {
   }
   if (!room) return fail(404, "You're not in this room.");
 
+  // Checked before calling Gemini. The database checks again on insert.
+  const { data: recapsLeft, error: limitError } =
+    await supabase.rpc("recaps_left_today");
+  if (limitError) {
+    console.error("Could not check recap limit:", limitError.message);
+    return fail(500, "Couldn't save your recap. Please try again.");
+  }
+  if (recapsLeft === 0) return fail(403, UPGRADE_REQUIRED);
+
   let recap: GeneratedRecap;
   try {
     recap = await generateRecap(rawNote, durationMinutes);
@@ -80,6 +90,7 @@ export async function POST(request: Request) {
     })
     .select()
     .single();
+  if (error?.message === UPGRADE_REQUIRED) return fail(403, UPGRADE_REQUIRED);
   if (error) {
     console.error("Could not save recap:", error.message);
     return fail(500, "Couldn't save your recap. Please try again.");

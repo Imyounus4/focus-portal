@@ -34,7 +34,7 @@ export function useRoomPeople(
     async function loadNewcomers() {
       const { data, error } = await createClient()
         .from("profiles")
-        .select("id, display_name, avatar_url")
+        .select("id, display_name, avatar_url, is_pro")
         .in("id", missingIds.split(","));
       if (error) console.error("Could not load names:", error.message);
       if (!isActive || !data?.length) return;
@@ -43,6 +43,7 @@ export function useRoomPeople(
         id: profile.id,
         name: profile.display_name || UNNAMED_MEMBER,
         avatarUrl: profile.avatar_url,
+        isPro: profile.is_pro === true,
       }));
       setNewcomers((current) => ({
         ...current,

@@ -24,11 +24,16 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `room_members`: `room_id` (uuid), `user_id` (uuid), `joined_at` (timestamptz), PK (`room_id`, `user_id`). Rooms are private: RLS on `rooms`, `sessions` and `recaps` requires membership, and users join only through the `join_room(code)` function. Membership and code changes also go through functions: `leave_room`, `remove_room_member` (also changes the code) and `change_invite_code`. `rooms.created_by` is the current owner and passes to the longest-standing member when the owner leaves.
 - `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz, set by a database trigger). Unique on (`room_id`, `user_id`).
 - `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
+- `payment_events`: `event_id` (text, PK), `event_type`, `payment_id`, `order_id`, `user_id`, `amount`, `created_at`. Written by the Razorpay webhook; no user access.
+- Free plan: 1 owned room and 5 recaps per day (India time), enforced by triggers that raise `upgrade_required`. `profiles.is_pro` can only be changed by the service role.
 
 ## Environment Variables Required
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
+- `RAZORPAY_KEY_ID`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` (the same value)
+- `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` (server-only)
+- `NEXT_PUBLIC_FEEDBACK_URL` (optional)
 
 ## Workflow
 - Keep components small, modular, and strictly typed.
