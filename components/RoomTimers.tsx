@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMyTimer } from "@/hooks/use-my-timer";
 import { useNow } from "@/hooks/use-now";
 import { useRoomPeople } from "@/hooks/use-room-people";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/timer";
 import type { SessionStatus } from "@/types/database";
 import { PeerCard } from "./peer-card";
+import { RecapModal } from "./RecapModal";
 import { secondaryButton } from "./styles";
 import { TimerControls } from "./timer-controls";
 
@@ -28,22 +29,19 @@ type RoomTimersProps = {
   roomId: string;
   currentUserId: string;
   members: RoomPerson[];
-  /** Day 5: open the AI recap modal. Called once the finished timer is saved. */
-  onSessionFinish?: (durationMinutes: number) => void;
 };
 
 export function RoomTimers({
   roomId,
   currentUserId,
   members,
-  onSessionFinish,
 }: RoomTimersProps) {
   const router = useRouter();
   const now = useNow();
   const { sessions, loadStatus, isDisconnected, applyRow, reload } =
     useRoomSessions(roomId);
   const people = useRoomPeople(members, sessions);
-  const { timer, error, start, pause, finish } = useMyTimer({
+  const { timer, error, start, pause, reset } = useMyTimer({
     roomId,
     userId: currentUserId,
     saved: sessions[currentUserId],
@@ -64,9 +62,13 @@ export function RoomTimers({
       document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [reload, router]);
 
-  async function handleFinish() {
-    const totalSeconds = await finish();
-    if (totalSeconds !== null) onSessionFinish?.(Math.round(totalSeconds / 60));
+  const [isRecapOpen, setIsRecapOpen] = useState(false);
+
+  // Pausing keeps time spent writing the note out of the session, and means
+  // the time isn't lost if the page closes before the recap is saved.
+  function handleFinish() {
+    if (timer.status === "running") void pause();
+    setIsRecapOpen(true);
   }
 
   const isReady = loadStatus === "ready";
@@ -96,6 +98,14 @@ export function RoomTimers({
         onStart={start}
         onPause={pause}
         onFinish={handleFinish}
+      />
+
+      <RecapModal
+        roomId={roomId}
+        isOpen={isRecapOpen}
+        durationMinutes={Math.round(elapsedSeconds(timer, now) / 60)}
+        onReset={reset}
+        onClose={() => setIsRecapOpen(false)}
       />
 
       <section className="flex flex-col gap-4">

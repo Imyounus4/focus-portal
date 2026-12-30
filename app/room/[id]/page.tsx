@@ -2,10 +2,11 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { RecapFeed } from "@/components/RecapFeed";
 import { RoomTimers } from "@/components/RoomTimers";
-import { card } from "@/components/styles";
 import { ConfirmAction } from "@/components/confirm-action";
 import { loadRoomMembers } from "@/lib/room-members";
+import { isUuid } from "@/lib/uuid";
 import { createClient } from "@/utils/supabase/server";
 import { changeInviteCode, leaveRoom } from "./actions";
 import { CopyInviteCode } from "./copy-invite-code";
@@ -13,12 +14,9 @@ import { MemberList } from "./member-list";
 
 export const metadata: Metadata = { title: "Room" };
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
   const { id } = await params;
-  if (!UUID.test(id)) notFound();
+  if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
   const {
@@ -71,13 +69,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
         members={members ?? []}
       />
 
-      {/* Day 5: recap feed, summarized server-side through /api/recap. */}
-      <section className={`${card} flex flex-col gap-3`}>
-        <h2 className="text-lg font-semibold">Session recaps</h2>
-        <p className="text-muted">
-          Coming soon: AI summaries of each finished session will appear here.
-        </p>
-      </section>
+      <RecapFeed roomId={room.id} />
 
       <MemberList
         members={members}
