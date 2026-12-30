@@ -1,0 +1,35 @@
+# Focus Accountability Portal — Project Rules
+
+## Overview
+A mobile-first multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, drop messy post-session notes, and get clean AI summaries + weekly streaks.
+
+## Tech Stack
+- **Framework:** Next.js (App Router, TypeScript)
+- **Styling:** Tailwind CSS (mobile-first, clean dark/light UI, large tap targets for iOS/iPadOS)
+- **Database, Auth & Realtime:** Supabase (`@supabase/supabase-js` and `@supabase/ssr`)
+- **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite`
+- **Hosting:** Vercel (auto-deploy from `main`)
+
+## Architecture Rules (Critical)
+1. **Never broadcast ticking seconds.** For multiplayer timers, only write `status` (`running`, `paused`, `stopped`), `started_at` (ISO timestamp), and `accumulated_seconds` (integer) to the `sessions` table in Supabase.
+2. **Client-side elapsed calculation.** Each browser computes the displayed timer locally every second using:
+   - If `running`: `accumulated_seconds + floor((Date.now() - new Date(started_at).getTime()) / 1000)`
+   - If `paused` or `stopped`: `accumulated_seconds`
+3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/recap`).
+4. **Supabase Realtime.** Subscribe to `postgres_changes` on `public.sessions` filtered by `room_id` to keep peer timers synced in real time.
+
+## Database Tables
+- `profiles`: `id` (uuid, PK -> auth.users), `display_name` (text), `avatar_url` (text), `is_pro` (boolean), `created_at` (timestamptz)
+- `rooms`: `id` (uuid, PK), `name` (text), `invite_code` (text, unique), `created_by` (uuid), `created_at` (timestamptz)
+- `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz)
+- `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
+
+## Environment Variables Required
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `GEMINI_API_KEY`
+
+## Workflow
+- Keep components small, modular, and strictly typed.
+- Always include a `public/manifest.json` so the app installs cleanly as an iOS/iPadOS Home Screen PWA.
+- After making changes, verify there are no TypeScript or Next.js build errors (`npm run build`).
