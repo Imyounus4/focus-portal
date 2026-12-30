@@ -1,0 +1,61 @@
+export type SessionStatus = "running" | "paused" | "stopped";
+
+type Table<Row, Required extends keyof Row> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Row>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type Profile = {
+  id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  is_pro: boolean;
+  created_at: string;
+};
+
+export type Room = {
+  id: string;
+  name: string;
+  invite_code: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type FocusSession = {
+  id: string;
+  room_id: string;
+  user_id: string;
+  status: SessionStatus;
+  started_at: string | null;
+  accumulated_seconds: number;
+  updated_at: string;
+};
+
+export type Recap = {
+  id: string;
+  room_id: string;
+  user_id: string;
+  duration_minutes: number;
+  raw_note: string;
+  ai_summary: string | null;
+  focus_tag: string | null;
+  created_at: string;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Table<Profile, "id">;
+      rooms: Table<Room, "name" | "invite_code" | "created_by">;
+      sessions: Table<FocusSession, "room_id" | "user_id">;
+      recaps: Table<
+        Recap,
+        "room_id" | "user_id" | "duration_minutes" | "raw_note"
+      >;
+    };
+    Views: Record<never, never>;
+    Functions: Record<never, never>;
+  };
+};
