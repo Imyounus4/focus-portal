@@ -2,8 +2,10 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { RoomTimers } from "@/components/RoomTimers";
 import { card } from "@/components/styles";
 import { ConfirmAction } from "@/components/confirm-action";
+import { loadRoomMembers } from "@/lib/room-members";
 import { createClient } from "@/utils/supabase/server";
 import { changeInviteCode, leaveRoom } from "./actions";
 import { CopyInviteCode } from "./copy-invite-code";
@@ -32,6 +34,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
   if (error) throw new Error(`Could not load room: ${error.message}`);
   if (!room) notFound();
 
+  const members = await loadRoomMembers(supabase, room.id);
   const isOwner = room.created_by === user.id;
 
   return (
@@ -62,19 +65,11 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
         </div>
       </header>
 
-      {/* Day 4: live timer, synced through Realtime on public.sessions. */}
-      <section className={`${card} flex flex-col gap-3`}>
-        <h2 className="text-lg font-semibold">Live timer</h2>
-        <p
-          className="py-6 text-center font-mono text-6xl font-bold text-muted tabular-nums sm:text-7xl"
-          aria-hidden="true"
-        >
-          00:00
-        </p>
-        <p className="text-center text-muted">
-          Coming soon: focus alongside everyone in this room.
-        </p>
-      </section>
+      <RoomTimers
+        roomId={room.id}
+        currentUserId={user.id}
+        members={members ?? []}
+      />
 
       {/* Day 5: recap feed, summarized server-side through /api/recap. */}
       <section className={`${card} flex flex-col gap-3`}>
@@ -85,6 +80,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
       </section>
 
       <MemberList
+        members={members}
         roomId={room.id}
         ownerId={room.created_by}
         currentUserId={user.id}
