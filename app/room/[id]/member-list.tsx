@@ -1,47 +1,21 @@
 import { ConfirmAction } from "@/components/confirm-action";
 import { card } from "@/components/styles";
-import { createClient } from "@/utils/supabase/server";
+import type { RoomPerson } from "@/lib/room-members";
 import { removeMember } from "./actions";
 
 type MemberListProps = {
+  members: RoomPerson[] | null;
   roomId: string;
   ownerId: string | null;
   currentUserId: string;
 };
 
-async function loadMembers(roomId: string) {
-  const supabase = await createClient();
-  const members = await supabase
-    .from("room_members")
-    .select("user_id")
-    .eq("room_id", roomId)
-    .order("joined_at");
-  if (members.error) {
-    console.error("Could not load members:", members.error.message);
-    return null;
-  }
-
-  const ids = members.data.map((member) => member.user_id);
-  const profiles = await supabase
-    .from("profiles")
-    .select("id, display_name")
-    .in("id", ids);
-  if (profiles.error) {
-    console.error("Could not load names:", profiles.error.message);
-  }
-
-  const names = new Map(
-    profiles.data?.map((profile) => [profile.id, profile.display_name]),
-  );
-  return ids.map((id) => ({ id, name: names.get(id) || "Unnamed member" }));
-}
-
-export async function MemberList({
+export function MemberList({
+  members,
   roomId,
   ownerId,
   currentUserId,
 }: MemberListProps) {
-  const members = await loadMembers(roomId);
   const isOwner = ownerId === currentUserId;
 
   return (
