@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { loadDisplayNames } from "@/lib/display-names";
 import type { Recap } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
 import { openRoomChannel } from "@/utils/supabase/room-channel";
@@ -9,21 +10,11 @@ const RECAP_LIMIT = 20;
 
 export type FeedRecap = Recap & { authorName: string };
 
-/** Adds author names. People who left the room have profiles we can't read. */
 async function withAuthors(recaps: Recap[]): Promise<FeedRecap[]> {
-  const ids = [...new Set(recaps.map((recap) => recap.user_id))];
-  if (ids.length === 0) return [];
-
-  const { data, error } = await createClient()
-    .from("profiles")
-    .select("id, display_name")
-    .in("id", ids);
-  if (error) console.error("Could not load names:", error.message);
-
-  const names = new Map(data?.map(({ id, display_name }) => [id, display_name]));
+  const names = await loadDisplayNames(recaps.map((recap) => recap.user_id));
   return recaps.map((recap) => ({
     ...recap,
-    authorName: names.get(recap.user_id) || "Former member",
+    authorName: names.get(recap.user_id) ?? "Former member",
   }));
 }
 

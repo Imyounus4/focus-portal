@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { InstallHint } from "@/components/install-hint";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
     title: "Focus Portal",
     statusBarStyle: "black-translucent",
   },
+  // Next.js only emits the unprefixed tag, which older iOS versions ignore.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
@@ -28,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] font-sans">
+        <InstallHint />
         {children}
       </body>
     </html>

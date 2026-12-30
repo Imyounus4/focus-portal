@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RecapFeed } from "@/components/RecapFeed";
+import { RoomLeaderboard } from "@/components/RoomLeaderboard";
 import { RoomTimers } from "@/components/RoomTimers";
 import { ConfirmAction } from "@/components/confirm-action";
 import { loadRoomMembers } from "@/lib/room-members";
@@ -67,9 +68,11 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
         roomId={room.id}
         currentUserId={user.id}
         members={members ?? []}
+        leaderboard={
+          <RoomLeaderboard roomId={room.id} currentUserId={user.id} />
+        }
+        recaps={<RecapFeed roomId={room.id} />}
       />
-
-      <RecapFeed roomId={room.id} />
 
       <MemberList
         members={members}
