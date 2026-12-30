@@ -19,8 +19,14 @@ export type Room = {
   id: string;
   name: string;
   invite_code: string;
-  created_by: string;
+  created_by: string | null;
   created_at: string;
+};
+
+export type RoomMember = {
+  room_id: string;
+  user_id: string;
+  joined_at: string;
 };
 
 export type FocusSession = {
@@ -49,6 +55,7 @@ export type Database = {
     Tables: {
       profiles: Table<Profile, "id">;
       rooms: Table<Room, "name" | "invite_code" | "created_by">;
+      room_members: Table<RoomMember, "room_id" | "user_id">;
       sessions: Table<FocusSession, "room_id" | "user_id">;
       recaps: Table<
         Recap,
@@ -56,6 +63,8 @@ export type Database = {
       >;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      join_room: { Args: { code: string }; Returns: string | null };
+    };
   };
 };

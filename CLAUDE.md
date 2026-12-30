@@ -21,6 +21,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 ## Database Tables
 - `profiles`: `id` (uuid, PK -> auth.users), `display_name` (text), `avatar_url` (text), `is_pro` (boolean), `created_at` (timestamptz)
 - `rooms`: `id` (uuid, PK), `name` (text), `invite_code` (text, unique), `created_by` (uuid), `created_at` (timestamptz)
+- `room_members`: `room_id` (uuid), `user_id` (uuid), `joined_at` (timestamptz), PK (`room_id`, `user_id`). Rooms are private: RLS on `rooms`, `sessions` and `recaps` requires membership, and users join only through the `join_room(code)` function.
 - `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz)
 - `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
 

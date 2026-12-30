@@ -56,7 +56,7 @@ export default async function DashboardPage() {
       </div>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">Rooms</h2>
+        <h2 className="text-lg font-semibold">Your Rooms</h2>
         <RoomList rooms={rooms.data} />
       </section>
     </main>
