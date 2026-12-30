@@ -1,0 +1,55 @@
+import { ChevronRight } from "lucide-react";
+import type { FeedRecap } from "@/hooks/use-room-recaps";
+import { formatMinutes, formatTimeAgo } from "@/lib/duration";
+import { card } from "./styles";
+
+const pill = "rounded-full px-3 py-1 text-sm font-medium";
+
+export function RecapCard({ recap, now }: { recap: FeedRecap; now: number }) {
+  return (
+    <li className={`${card} flex flex-col gap-3`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="min-w-0 truncate font-semibold">{recap.authorName}</h3>
+        <time
+          dateTime={recap.created_at}
+          className="shrink-0 text-sm text-muted"
+        >
+          {formatTimeAgo(recap.created_at, now)}
+        </time>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <span className={`${pill} bg-line`}>
+          {formatMinutes(recap.duration_minutes)}
+        </span>
+        {recap.focus_tag && (
+          <span className={`${pill} bg-accent/15 text-accent`}>
+            {recap.focus_tag}
+          </span>
+        )}
+      </div>
+      {recap.ai_summary && (
+        <ul className="flex flex-col gap-1.5 wrap-anywhere">
+          {recap.ai_summary.split("\n").map((line, index) => (
+            // Hanging indent, so wrapped lines align after the bullet.
+            <li key={index} className="pl-4 -indent-4">
+              {line}
+            </li>
+          ))}
+        </ul>
+      )}
+      <details className="group">
+        <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1 text-sm font-medium text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="size-4 transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+          <span className="group-open:hidden">Show raw note</span>
+          <span className="hidden group-open:inline">Hide raw note</span>
+        </summary>
+        <p className="border-l-2 border-line pl-4 whitespace-pre-wrap text-muted wrap-anywhere">
+          {recap.raw_note}
+        </p>
+      </details>
+    </li>
+  );
+}

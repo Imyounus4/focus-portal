@@ -81,11 +81,9 @@ export function useMyTimer({
     });
   }
 
-  /** Resets the timer. Resolves to the session's length, or null if not saved. */
-  async function finish(): Promise<number | null> {
-    const totalSeconds = elapsedSeconds(timer, Date.now());
-    return (await save(IDLE_TIMER)) ? totalSeconds : null;
+  function reset() {
+    return save(IDLE_TIMER);
   }
 
-  return { timer, error, start, pause, finish };
+  return { timer, error, start, pause, reset };
 }

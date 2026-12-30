@@ -1,9 +1,9 @@
 "use client";
 
-import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 import type { FocusSession } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
+import { openRoomChannel } from "@/utils/supabase/room-channel";
 
 export type SessionsByUser = Record<string, FocusSession>;
 type LoadStatus = "loading" | "ready" | "error";
@@ -51,63 +51,40 @@ export function useRoomSessions(roomId: string) {
     setLoadStatus("ready");
   }, [roomId]);
 
-  useEffect(() => {
-    const supabase = createClient();
-    let channel: RealtimeChannel | undefined;
-    let isActive = true;
-
-    async function subscribe() {
-      // Without the user's token, RLS would silently filter out every change.
-      await supabase.realtime.setAuth();
-      if (!isActive) return;
-      void reload();
-
-      channel = supabase
-        .channel(`room-timers:${roomId}`)
-        .on<FocusSession>(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "sessions",
-            filter: `room_id=eq.${roomId}`,
-          },
-          (payload) => {
-            if (payload.eventType !== "DELETE") {
-              applyRow(payload.new);
-              return;
-            }
-            // With RLS on, a deleted row arrives with nothing but its id.
-            const deletedId = payload.old.id;
-            setSessions((current) =>
-              Object.fromEntries(
-                Object.entries(current).filter(
-                  ([, session]) => session.id !== deletedId,
+  useEffect(
+    () =>
+      openRoomChannel({
+        name: `room-timers:${roomId}`,
+        reload: () => void reload(),
+        onDisconnectedChange: setIsDisconnected,
+        listen: (channel) =>
+          channel.on<FocusSession>(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "sessions",
+              filter: `room_id=eq.${roomId}`,
+            },
+            (payload) => {
+              if (payload.eventType !== "DELETE") {
+                applyRow(payload.new);
+                return;
+              }
+              // With RLS on, a deleted row arrives with nothing but its id.
+              const deletedId = payload.old.id;
+              setSessions((current) =>
+                Object.fromEntries(
+                  Object.entries(current).filter(
+                    ([, session]) => session.id !== deletedId,
+                  ),
                 ),
-              ),
-            );
-          },
-        )
-        // Changes only start flowing at this point, which is later than
-        // SUBSCRIBED. Reload to pick up anything missed before it, including
-        // after a reconnect.
-        .on("system", {}, (message) => {
-          if (message.extension !== "postgres_changes") return;
-          setIsDisconnected(message.status !== "ok");
-          if (message.status === "ok") void reload();
-        })
-        .subscribe((status) => {
-          if (isActive && status !== "SUBSCRIBED") setIsDisconnected(true);
-        });
-    }
-
-    void subscribe();
-
-    return () => {
-      isActive = false;
-      if (channel) void supabase.removeChannel(channel);
-    };
-  }, [roomId, applyRow, reload]);
+              );
+            },
+          ),
+      }),
+    [roomId, applyRow, reload],
+  );
 
   return { sessions, loadStatus, isDisconnected, applyRow, reload };
 }
