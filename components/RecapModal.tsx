@@ -19,6 +19,7 @@ type RecapModalProps = {
   durationMinutes: number;
   /** Resets the timer once the session is over. */
   onReset: () => void;
+  onSaved: () => void;
   onClose: () => void;
 };
 
@@ -43,6 +44,7 @@ export function RecapModal({
   isOpen,
   durationMinutes,
   onReset,
+  onSaved,
   onClose,
 }: RecapModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -72,8 +74,12 @@ export function RecapModal({
       rawNote: note.trim(),
     });
     setIsSaving(false);
-    if (failure) setError(failure);
-    else endSession();
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    endSession();
+    onSaved();
   }
 
   return (

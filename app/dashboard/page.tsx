@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "@/components/submit-button";
 import { fallbackDisplayName } from "@/lib/profile";
+import { loadRecapHistory } from "@/lib/recap-history";
 import { createClient } from "@/utils/supabase/server";
 import { signOut } from "./actions";
 import { CreateRoomForm } from "./create-room-form";
 import { JoinRoomForm } from "./join-room-form";
+import { PersonalStats } from "./personal-stats";
 import { RoomList } from "./room-list";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -19,7 +21,7 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [profile, rooms] = await Promise.all([
+  const [profile, rooms, history, sessionCount] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name")
@@ -30,6 +32,11 @@ export default async function DashboardPage() {
       .select("id, name")
       .order("created_at", { ascending: false })
       .limit(ROOM_LIMIT),
+    loadRecapHistory(supabase, "user_id", user.id),
+    supabase
+      .from("recaps")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id),
   ]);
   if (profile.error) {
     console.error("Could not load profile:", profile.error.message);
@@ -49,6 +56,16 @@ export default async function DashboardPage() {
           <SubmitButton variant="secondary">Sign Out</SubmitButton>
         </form>
       </header>
+
+      <PersonalStats
+        recaps={
+          history?.map(({ created_at, duration_minutes }) => ({
+            created_at,
+            duration_minutes,
+          })) ?? null
+        }
+        totalSessions={sessionCount.count}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <CreateRoomForm />

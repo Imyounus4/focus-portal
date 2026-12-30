@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 
 /**
- * The current time, updated every second by default. This only re-renders the caller; it
- * never touches the network. It is 0 until mounted, to match the server render.
+ * The current time, updated every second by default. This only re-renders the
+ * caller; it never touches the network. It is 0 until mounted, to match the
+ * server render.
  */
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(0);
