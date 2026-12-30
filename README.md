@@ -13,7 +13,8 @@ npm run dev
 ## Supabase setup
 
 - Run `supabase/migrations/20261230000000_private_rooms.sql` in the **SQL Editor**. It creates
-  any missing tables and makes rooms private to their members. It also **replaces all existing
+  any missing tables, makes rooms private to their members, and adds the functions for joining,
+  leaving, removing members and changing invite codes. It also **replaces all existing
   RLS policies** on `rooms`, `sessions`, `recaps` and `room_members`.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.

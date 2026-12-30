@@ -65,6 +65,15 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       join_room: { Args: { code: string }; Returns: string | null };
+      leave_room: { Args: { target_room_id: string }; Returns: undefined };
+      remove_room_member: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: undefined;
+      };
+      change_invite_code: {
+        Args: { target_room_id: string };
+        Returns: undefined;
+      };
     };
   };
 };
