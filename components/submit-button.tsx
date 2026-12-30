@@ -3,11 +3,17 @@
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { primaryButton, secondaryButton } from "./styles";
+import { dangerButton, primaryButton, secondaryButton } from "./styles";
+
+const variants = {
+  primary: primaryButton,
+  secondary: secondaryButton,
+  danger: dangerButton,
+};
 
 type SubmitButtonProps = {
   children: ReactNode;
-  variant?: "primary" | "secondary";
+  variant?: keyof typeof variants;
   className?: string;
 };
 
@@ -17,14 +23,13 @@ export function SubmitButton({
   className = "",
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
-  const style = variant === "primary" ? primaryButton : secondaryButton;
 
   return (
     <button
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className={`${style} ${className}`}
+      className={`${variants[variant]} ${className}`}
     >
       {pending && (
         <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />

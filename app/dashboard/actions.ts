@@ -62,18 +62,15 @@ export async function joinRoom(
   if (!code) return { error: "Enter an invite code." };
 
   const { supabase } = await requireUser();
-  const { data: room, error } = await supabase
-    .from("rooms")
-    .select("id")
-    .eq("invite_code", code)
-    .maybeSingle();
+  // Rooms are hidden from non-members, so the lookup happens in the database.
+  const { data: roomId, error } = await supabase.rpc("join_room", { code });
 
   if (error) {
-    console.error("Could not look up room:", error.message);
-    return { error: "Couldn't look up that code. Please try again." };
+    console.error("Could not join room:", error.message);
+    return { error: "Couldn't join the room. Please try again." };
   }
-  if (!room) return { error: "No room matches that code." };
-  redirect(`/room/${room.id}`);
+  if (!roomId) return { error: "No room matches that code." };
+  redirect(`/room/${roomId}`);
 }
 
 export async function signOut(): Promise<void> {

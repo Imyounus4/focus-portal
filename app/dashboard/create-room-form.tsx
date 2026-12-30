@@ -19,6 +19,7 @@ export function CreateRoomForm() {
         placeholder="Evening study group"
         maxLength={60}
         autoComplete="off"
+        hint="Private: only people with the invite code can join."
         required
       />
       <FormMessage {...state} />
