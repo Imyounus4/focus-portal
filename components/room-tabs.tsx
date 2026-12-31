@@ -5,7 +5,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from "react";
 const TABS = [
   { id: "timers", label: "Timers" },
   { id: "leaderboard", label: "Leaderboard" },
-  { id: "recaps", label: "Recaps" },
+  { id: "recaps", label: "Study Logs" },
 ] as const;
 
 export type RoomTab = (typeof TABS)[number]["id"];

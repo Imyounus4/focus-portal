@@ -1,46 +1,57 @@
 "use client";
 
-import { useNow } from "@/hooks/use-now";
+import { useId, useState } from "react";
 import { useRoomRecaps } from "@/hooks/use-room-recaps";
-import { RecapCard } from "./recap-card";
-import { secondaryButton } from "./styles";
+import { RecapList } from "./recap-list";
+import { card } from "./styles";
 
-const ONE_MINUTE = 60_000;
+type RecapFeedProps = { roomId: string; currentUserId: string };
 
-export function RecapFeed({ roomId }: { roomId: string }) {
-  const { recaps, hasError, reload } = useRoomRecaps(roomId);
-  const now = useNow(ONE_MINUTE);
+/** The user's own study logs, plus everyone else's once they ask for them. */
+export function RecapFeed({ roomId, currentUserId }: RecapFeedProps) {
+  const [showsFriends, setShowsFriends] = useState(false);
+  const { mine, everyone, hasError, reload } = useRoomRecaps(
+    roomId,
+    currentUserId,
+  );
+  const hintId = useId();
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Session recaps</h2>
-      {!recaps && !hasError && <p className="text-muted">Loading recaps…</p>}
-      {!recaps && hasError && (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-danger">
-            Couldn&apos;t load the recaps.
-          </p>
-          <button
-            type="button"
-            onClick={() => void reload()}
-            className={secondaryButton}
+      <h2 className="text-lg font-semibold">Study logs</h2>
+      <div className={`${card} flex flex-col gap-1 py-3!`}>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showsFriends}
+          aria-describedby={hintId}
+          onClick={() => setShowsFriends(!showsFriends)}
+          className="group flex min-h-12 touch-manipulation items-center justify-between gap-4 text-left font-bold"
+        >
+          From Friends
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-14 shrink-0 items-center rounded-full border border-line bg-line p-1 transition-colors group-aria-checked:bg-accent motion-reduce:transition-none"
           >
-            Try Again
-          </button>
-        </div>
-      )}
-      {recaps?.length === 0 && (
-        <p className="text-muted">
-          No recaps yet. Finish a session to share the first one.
+            <span className="size-6 rounded-full bg-foreground transition-transform group-aria-checked:translate-x-5.5 group-aria-checked:bg-accent-ink motion-reduce:transition-none" />
+          </span>
+        </button>
+        <p id={hintId} className="text-sm text-muted">
+          {showsFriends
+            ? "Showing study logs from everyone in the group."
+            : "Showing only your study logs. Toggle 'From Friends' to see quizzes and notes from the group."}
         </p>
-      )}
-      {recaps && recaps.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {recaps.map((recap) => (
-            <RecapCard key={recap.id} recap={recap} now={now} />
-          ))}
-        </ul>
-      )}
+      </div>
+      <RecapList
+        recaps={showsFriends ? everyone : mine}
+        hasError={hasError}
+        onRetry={() => void reload()}
+        emptyText={
+          showsFriends
+            ? "Nobody has saved a session yet."
+            : "You haven't saved a session in this room yet."
+        }
+      />
     </section>
   );
 }

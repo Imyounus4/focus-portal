@@ -10,7 +10,7 @@ const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 export const metadata: Metadata = {
   title: { default: "Focus Portal", template: "%s | Focus Portal" },
   description:
-    "Study together in live focus rooms and get clean AI recaps of every session.",
+    "A focus timer for studying alone or in live rooms with friends, with AI flashcards and quizzes from your notes.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",

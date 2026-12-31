@@ -41,7 +41,8 @@ export type FocusSession = {
 
 export type Recap = {
   id: string;
-  room_id: string;
+  /** Null for a solo session. */
+  room_id: string | null;
   user_id: string;
   duration_minutes: number;
   raw_note: string;
