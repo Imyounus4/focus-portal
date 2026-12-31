@@ -3,8 +3,8 @@ import { StreakBadge } from "./streak-badge";
 
 const MEDALS = [
   "bg-accent text-accent-ink",
-  "bg-[#c9d0da] text-accent-ink",
-  "bg-[#d99a6c] text-accent-ink",
+  "bg-[#c9d0da] text-[#2b1710]",
+  "bg-[#d99a6c] text-[#2b1710]",
 ];
 
 type LeaderboardRowProps = {

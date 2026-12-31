@@ -47,7 +47,47 @@ export type Recap = {
   raw_note: string;
   ai_summary: string | null;
   focus_tag: string | null;
+  /** Read it with parseStudyKit(). Null for a plain recap. */
+  study_kit: unknown;
+  used_own_key: boolean;
   created_at: string;
+};
+
+export type CatCoat =
+  "ginger" | "midnight" | "latte" | "calico" | "silver" | "snow";
+
+export type CatAccessory =
+  "none" | "bell" | "bow" | "scarf" | "glasses" | "crown";
+
+export type Cat = {
+  user_id: string;
+  coat: CatCoat;
+  accessory: CatAccessory;
+};
+
+export type DailyTarget = { user_id: string; minutes: number };
+
+export type GroupMode = "together" | "solo";
+
+export type GroupSession = {
+  room_id: string;
+  id: string;
+  mode: GroupMode;
+  goal_minutes: number;
+  break_minutes: number;
+  ended_at: string | null;
+  updated_at: string;
+};
+
+export type GroupParticipant = {
+  room_id: string;
+  user_id: string;
+  session_id: string;
+  base_seconds: number;
+  break_seconds: number;
+  paused_at: string | null;
+  outcome: "active" | "done" | "left" | "removed";
+  updated_at: string;
 };
 
 export type Database = {
@@ -56,6 +96,10 @@ export type Database = {
       profiles: Table<Profile, "id">;
       rooms: Table<Room, "name" | "invite_code" | "created_by">;
       room_members: Table<RoomMember, "room_id" | "user_id">;
+      cats: Table<Cat, "user_id">;
+      daily_targets: Table<DailyTarget, "user_id" | "minutes">;
+      group_sessions: Table<GroupSession, keyof GroupSession>;
+      group_participants: Table<GroupParticipant, keyof GroupParticipant>;
       sessions: Table<FocusSession, "room_id" | "user_id">;
       recaps: Table<
         Recap,
@@ -65,6 +109,31 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       join_room: { Args: { code: string }; Returns: string | null };
+      quizzes_left_today: {
+        Args: Record<never, never>;
+        Returns: number | null;
+      };
+      start_group_session: {
+        Args: {
+          target_room_id: string;
+          session_mode: GroupMode;
+          goal: number;
+          break_allowance: number;
+        };
+        Returns: undefined;
+      };
+      end_group_session: {
+        Args: { target_room_id: string };
+        Returns: undefined;
+      };
+      join_group_session: {
+        Args: { target_room_id: string };
+        Returns: undefined;
+      };
+      leave_group_session: {
+        Args: { target_room_id: string };
+        Returns: undefined;
+      };
       leave_room: { Args: { target_room_id: string }; Returns: undefined };
       remove_room_member: {
         Args: { target_room_id: string; target_user_id: string };

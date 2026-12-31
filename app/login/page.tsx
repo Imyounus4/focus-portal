@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CatFigure } from "@/components/cat/cat-body";
+import { card } from "@/components/styles";
 import { safePath } from "@/lib/safe-path";
 import { AuthForm, type AuthMode } from "./auth-form";
 
@@ -23,21 +25,28 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         Focus Portal
       </Link>
 
-      <h1 className="mt-10 mb-8 text-3xl font-bold tracking-tight">
+      <h1 className="mt-6 text-3xl font-bold tracking-tight">
         {isSignUp ? "Create your account" : "Welcome back"}
       </h1>
 
-      {/* The key resets the form's messages when switching modes. */}
-      <AuthForm
-        key={mode}
-        mode={mode}
-        next={next}
-        notice={
-          params.confirmed === "1"
-            ? "Email link opened. Sign in to continue."
-            : undefined
-        }
+      <CatFigure
+        look={{ coat: "ginger", accessory: "bell" }}
+        mood={isSignUp ? "awake" : "asleep"}
+        className="-mb-3 h-36 self-center"
       />
+      <div className={card}>
+        {/* The key resets the form's messages when switching modes. */}
+        <AuthForm
+          key={mode}
+          mode={mode}
+          next={next}
+          notice={
+            params.confirmed === "1"
+              ? "Email link opened. Sign in to continue."
+              : undefined
+          }
+        />
+      </div>
 
       <p className="mt-6 text-center text-muted">
         {isSignUp ? "Already have an account?" : "New here?"}{" "}

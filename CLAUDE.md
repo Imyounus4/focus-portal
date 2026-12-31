@@ -5,6 +5,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 
 ## Tech Stack
 - **Framework:** Next.js (App Router, TypeScript)
+- **3D cat:** `three`, `@react-three/fiber`, `@react-three/drei`
 - **Styling:** Tailwind CSS (mobile-first, clean dark/light UI, large tap targets for iOS/iPadOS)
 - **Database, Auth & Realtime:** Supabase (`@supabase/supabase-js` and `@supabase/ssr`)
 - **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite`
@@ -15,7 +16,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 2. **Client-side elapsed calculation.** Each browser computes the displayed timer locally every second using:
    - If `running`: `accumulated_seconds + floor((Date.now() - new Date(started_at).getTime()) / 1000)`
    - If `paused` or `stopped`: `accumulated_seconds`
-3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/recap`).
+3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/quiz`). A user's own key (BYOK) lives only in their `localStorage` as `user_gemini_api_key` and is sent in the `x-gemini-api-key` header. Never save it to Supabase or log it.
 4. **Supabase Realtime.** Subscribe to `postgres_changes` on `public.sessions` filtered by `room_id` to keep peer timers synced in real time.
 
 ## Database Tables
@@ -23,7 +24,25 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `rooms`: `id` (uuid, PK), `name` (text), `invite_code` (text, unique), `created_by` (uuid), `created_at` (timestamptz)
 - `room_members`: `room_id` (uuid), `user_id` (uuid), `joined_at` (timestamptz), PK (`room_id`, `user_id`). Rooms are private: RLS on `rooms`, `sessions` and `recaps` requires membership, and users join only through the `join_room(code)` function. Membership and code changes also go through functions: `leave_room`, `remove_room_member` (also changes the code) and `change_invite_code`. `rooms.created_by` is the current owner and passes to the longest-standing member when the owner leaves.
 - `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz, set by a database trigger). Unique on (`room_id`, `user_id`).
-- `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
+- `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `study_kit` (jsonb, null for plain recaps), `used_own_key` (boolean), `created_at` (timestamptz). `ai_summary` is only on older recaps. Always read `study_kit` through `parseStudyKit()`. `quizzes_left_today()` counts free quizzes (5 a day, null for Pro), leaving out those made with a user's own key.
+- `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
+- `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
+- `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.
+- `group_participants`: PK (`room_id`, `user_id`), `session_id`, `base_seconds`, `break_seconds`, `paused_at`, `outcome` (`active`|`done`|`left`|`removed`), `updated_at`. Rows whose `session_id` isn't the current one are old. Both group tables are read-only to users: changes go through `start_group_session`, `join_group_session`, `leave_group_session` and `end_group_session`, and a trigger on `sessions` tracks breaks and early finishes.
+
+## Cat House
+- The cat never runs away. When someone finishes early or goes over their break, it looks sad with 💔 in its thought cloud. It cheers up when they join again, or reach the goal.
+- `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
+- The rules are pure functions in `lib/group-session.ts`, `lib/cat-mood.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
+- **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
+- Rich is 3D (React Three Fiber, in `components/cat-3d/`), loaded with `ssr: false` and unmounted in Low Power. `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the named parts of `Mochi` in `useFrame` without re-rendering. The model is built from code in `clay.ts`; there are no model files. Keep particles within `MAX_PARTICLES`.
+- The flat `StaticScene` covers while 3D loads, and stays if WebGL is missing or lost.
+- The cat never leaves. Don't add a "ran away" mood: use `sad` with 💔.
+- Low power: CSS only. No WebGL, animation frames, listeners, particles or `backdrop-filter`. Unmount heavy parts, don't hide them.
+- `/cat-preview` (not linked, no sign-in) shows every mood in both modes with sample people.
+- Accessories unlock by best streak (`lib/cats.ts`). This is only checked in the browser.
+- Colours are tokens in `app/globals.css`, with day and night versions that follow the device. Use the `glass` utility or `card` for panels. Dialogs stay solid.
+- Sounds are generated in the browser (`lib/cat-sounds.ts`) and must start from a tap.
 
 ## Environment Variables Required
 - `NEXT_PUBLIC_SUPABASE_URL`

@@ -55,7 +55,9 @@ export function useMyTimer({
       if (pendingCount.current === 0) setOptimistic(null);
       if (saveError) {
         console.error("Could not save timer:", saveError.message);
-        setError("Couldn't save your timer. Check your connection and try again.");
+        setError(
+          "Couldn't save your timer. Check your connection and try again.",
+        );
         onSaveFailed();
       }
       return !saveError;
@@ -85,5 +87,10 @@ export function useMyTimer({
     return save(IDLE_TIMER);
   }
 
-  return { timer, error, start, pause, reset };
+  /** Resolves once every tap so far has reached the database. */
+  async function settled() {
+    await queue.current;
+  }
+
+  return { timer, error, start, pause, reset, settled };
 }

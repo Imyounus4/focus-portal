@@ -1,6 +1,6 @@
 # Focus Accountability Portal
 
-Mobile-first multiplayer focus rooms with peer-synced timers and AI session recaps.
+Mobile-first multiplayer focus rooms with peer-synced timers and AI quizzes from session notes.
 
 ## Getting started
 
@@ -19,6 +19,10 @@ npm run dev
 - Then run `supabase/migrations/20261231000000_live_timers.sql`, which turns on Realtime for
   `sessions` and allows one timer per person per room.
 - Then run `supabase/migrations/20261231010000_live_recaps.sql`, which turns on Realtime for `recaps`.
+- Then run `supabase/migrations/20261231030000_cat_house.sql`, which adds cats, daily targets and
+  group sessions.
+- Then run `supabase/migrations/20261231040000_study_kits.sql`, which adds flashcards and quizzes to
+  `recaps`, and the free daily quiz limit. Run it before deploying: saving a quiz needs it.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.
 

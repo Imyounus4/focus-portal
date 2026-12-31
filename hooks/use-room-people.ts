@@ -58,8 +58,5 @@ export function useRoomPeople(
     };
   }, [missingIds, router]);
 
-  return [
-    ...members,
-    ...unlistedIds.flatMap((id) => newcomers[id] ?? []),
-  ];
+  return [...members, ...unlistedIds.flatMap((id) => newcomers[id] ?? [])];
 }

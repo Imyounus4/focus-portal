@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
+import { GraphicsModeAttribute } from "@/components/graphics-mode";
 import { InstallHint } from "@/components/install-hint";
 import "./globals.css";
+
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 
 export const metadata: Metadata = {
   title: { default: "Focus Portal", template: "%s | Focus Portal" },
@@ -24,13 +29,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b0d10",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffe3bd" },
+    { media: "(prefers-color-scheme: dark)", color: "#6e352b" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html
+      lang="en"
+      className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}
+    >
       <body className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] font-sans">
+        <GraphicsModeAttribute />
         <InstallHint />
         {children}
       </body>

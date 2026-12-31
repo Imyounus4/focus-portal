@@ -26,7 +26,7 @@ export function TextField({
         id={name}
         name={name}
         aria-describedby={hintId}
-        className={`min-h-12 w-full rounded-xl border border-line bg-background px-4 text-base placeholder:text-muted ${inputClassName}`}
+        className={`min-h-12 w-full rounded-2xl border border-line bg-background/70 px-4 text-base placeholder:text-muted ${inputClassName}`}
         {...input}
       />
       {hint && (
