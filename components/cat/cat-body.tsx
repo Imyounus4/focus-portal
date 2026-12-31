@@ -1,8 +1,19 @@
+import type { CatMood } from "@/lib/cat-mood";
 import type { CatLook } from "@/lib/cats";
 import { CatHead, type Expression } from "./cat-head";
 import { COAT_COLORS } from "./coats";
 
-export type CatPose = "sleep" | "play" | "awake" | "happy" | "worried" | "sad";
+/** How the head looks in each mood, for places too small for a whole cat. */
+export function expressionFor(mood: CatMood): Expression {
+  switch (mood) {
+    case "play":
+      return "happy";
+    case "working":
+      return "awake";
+    default:
+      return mood;
+  }
+}
 
 const round = {
   strokeLinecap: "round",
@@ -178,14 +189,14 @@ function PlayingCat({ look }: { look: CatLook }) {
 }
 
 /** Drawn standing on (0, 0). */
-export function CatBody({ look, pose }: { look: CatLook; pose: CatPose }) {
+export function CatBody({ look, mood }: { look: CatLook; mood: CatMood }) {
   return (
     <>
-      <ellipse cy="1" rx={pose === "sleep" ? 100 : 66} ry="8" opacity=".2" />
-      {pose === "sleep" && <SleepingCat look={look} />}
-      {pose === "play" && <PlayingCat look={look} />}
-      {pose !== "sleep" && pose !== "play" && (
-        <SittingCat look={look} expression={pose} />
+      <ellipse cy="1" rx={mood === "asleep" ? 100 : 66} ry="8" opacity=".2" />
+      {mood === "asleep" && <SleepingCat look={look} />}
+      {mood === "play" && <PlayingCat look={look} />}
+      {mood !== "asleep" && mood !== "play" && (
+        <SittingCat look={look} expression={expressionFor(mood)} />
       )}
     </>
   );
@@ -194,16 +205,16 @@ export function CatBody({ look, pose }: { look: CatLook; pose: CatPose }) {
 /** A whole cat on its own. Decorative: the text beside it says the same. */
 export function CatFigure({
   look,
-  pose,
+  mood,
   className,
 }: {
   look: CatLook;
-  pose: CatPose;
+  mood: CatMood;
   className?: string;
 }) {
   return (
     <svg viewBox="-112 -188 224 200" aria-hidden="true" className={className}>
-      <CatBody look={look} pose={pose} />
+      <CatBody look={look} mood={mood} />
     </svg>
   );
 }

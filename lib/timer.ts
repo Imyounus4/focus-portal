@@ -23,6 +23,26 @@ export function elapsedSeconds(timer: TimerState, now: number): number {
   );
 }
 
+/** The rounds a timer goes in when there is no group goal. */
+const ROUND_SECONDS = 25 * 60;
+
+/** How far through the group goal, or the current 25-minute round. */
+export function sessionProgress(
+  seconds: number,
+  group: { focusedSeconds: number; goalMinutes: number } | null,
+): { progress: number; caption: string } {
+  if (group) {
+    return {
+      progress: Math.min(1, group.focusedSeconds / (group.goalMinutes * 60)),
+      caption: `Goal ${group.goalMinutes} min`,
+    };
+  }
+  return {
+    progress: (seconds % ROUND_SECONDS) / ROUND_SECONDS,
+    caption: `25 min, round ${Math.floor(seconds / ROUND_SECONDS) + 1}`,
+  };
+}
+
 /** Formats as MM:SS, or HH:MM:SS from one hour up. */
 export function formatDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);

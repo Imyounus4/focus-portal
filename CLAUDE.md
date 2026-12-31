@@ -32,7 +32,11 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 ## Cat House
 - The cat never runs away. When someone finishes early or goes over their break, it looks sad with 💔 in its thought cloud. It cheers up when they join again, or reach the goal.
 - `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
-- The rules are pure functions in `lib/group-session.ts`, `lib/cat-pose.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
+- The rules are pure functions in `lib/group-session.ts`, `lib/cat-mood.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
+- **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
+- Rich: `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the SVG parts (`data-bone`) without re-rendering. Keep particles within `MAX_PARTICLES`. Rich code is lazy-loaded.
+- Low power: CSS only. No animation frames, listeners, particles or `backdrop-filter`. Unmount heavy parts, don't hide them.
+- `/cat-preview` (not linked, no sign-in) shows every mood in both modes with sample people.
 - Accessories unlock by best streak (`lib/cats.ts`). This is only checked in the browser.
 - Colours are tokens in `app/globals.css`, with day and night versions that follow the device. Use the `glass` utility or `card` for panels. Dialogs stay solid.
 - Sounds are generated in the browser (`lib/cat-sounds.ts`) and must start from a tap.

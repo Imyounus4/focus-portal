@@ -18,7 +18,7 @@ export function RoomList({ rooms }: RoomListProps) {
       <div className="glass flex flex-col items-center gap-3 rounded-3xl p-5 text-center">
         <CatFigure
           look={{ coat: "calico", accessory: "none" }}
-          pose="play"
+          mood="play"
           className="h-32"
         />
         <p className="text-muted">

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CatHouse } from "@/components/cat/cat-house";
+import { CozyCatStage } from "@/components/cat/cozy-cat-stage";
 import { DailyTarget } from "@/components/daily-target";
 import { useDailyFocus } from "@/hooks/use-daily-focus";
 import { useNow } from "@/hooks/use-now";
-import { restingPose } from "@/lib/cat-pose";
+import { restingMood } from "@/lib/cat-mood";
 import { dailySpeech } from "@/lib/cat-speech";
 import type { CatLook } from "@/lib/cats";
 import { createClient } from "@/utils/supabase/client";
@@ -54,12 +54,18 @@ export function HomeCat({
 
   return (
     <>
-      <CatHouse
+      <CozyCatStage
         look={look}
-        pose={
+        mood={
           hasReachedTarget && status !== "running"
             ? "happy"
-            : restingPose(status, userId, now)
+            : restingMood(status, userId, now)
+        }
+        isTimerRunning={status === "running"}
+        energyLevel={
+          today?.targetMinutes
+            ? Math.min(1, today.focusedMinutes / today.targetMinutes)
+            : 0
         }
         speech={today && dailySpeech({ ...today, status })}
         hasSounds

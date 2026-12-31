@@ -1,6 +1,7 @@
+import type { CatMood } from "@/lib/cat-mood";
 import type { CatLook } from "@/lib/cats";
 import type { SessionStatus } from "@/types/database";
-import { CatFigure, type CatPose } from "./cat/cat-body";
+import { CatFigure } from "./cat/cat-body";
 import { StatusBadge } from "./status-badge";
 
 type PeerCardProps = {
@@ -9,7 +10,7 @@ type PeerCardProps = {
   status: SessionStatus;
   time: string;
   look: CatLook;
-  pose: CatPose;
+  mood: CatMood;
 };
 
 export function PeerCard({
@@ -18,11 +19,11 @@ export function PeerCard({
   status,
   time,
   look,
-  pose,
+  mood,
 }: PeerCardProps) {
   return (
     <li className="glass flex items-center gap-3 rounded-3xl p-4">
-      <CatFigure look={look} pose={pose} className="h-20 w-22 shrink-0" />
+      <CatFigure look={look} mood={mood} className="h-20 w-22 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">
           {name}

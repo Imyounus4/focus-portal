@@ -41,7 +41,7 @@ export function LeaveEarlyDialog({
       className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-3xl border border-line p-5 text-foreground backdrop:bg-black/60"
     >
       <div className="flex flex-col gap-4 text-center">
-        <CatFigure look={look} pose="worried" className="mx-auto h-32" />
+        <CatFigure look={look} mood="worried" className="mx-auto h-32" />
         <h2 id="leave-early-title" className="text-xl font-semibold">
           Finish early?
         </h2>

@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-5 px-5 py-12">
       <CatFigure
         look={{ coat: "silver", accessory: "none" }}
-        pose="worried"
+        mood="worried"
         className="h-40 self-center"
       />
       <h1 className="text-3xl font-bold tracking-tight">Page not found</h1>

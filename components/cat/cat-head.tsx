@@ -59,7 +59,7 @@ function Eyes({
   );
 }
 
-function Accessory({ kind }: { kind: CatAccessory }) {
+export function Accessory({ kind }: { kind: CatAccessory }) {
   switch (kind) {
     case "none":
       return null;

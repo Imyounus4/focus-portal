@@ -8,7 +8,7 @@ import { useMyTimer } from "@/hooks/use-my-timer";
 import { useNow } from "@/hooks/use-now";
 import { useRoomPeople } from "@/hooks/use-room-people";
 import { useRoomSessions } from "@/hooks/use-room-sessions";
-import { GROUP_POSES, restingPose, soloPose } from "@/lib/cat-pose";
+import { GROUP_MOODS, restingMood, soloMood } from "@/lib/cat-mood";
 import { dailySpeech, groupSpeech } from "@/lib/cat-speech";
 import { defaultCat, ROOM_CAT, type CatsByUser } from "@/lib/cats";
 import {
@@ -22,16 +22,18 @@ import {
   elapsedSeconds,
   formatDuration,
   IDLE_TIMER,
+  sessionProgress,
   type TimerState,
 } from "@/lib/timer";
 import type { SessionStatus } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
-import { CatHouse } from "./cat/cat-house";
+import { CozyCatStage } from "./cat/cozy-cat-stage";
 import { DailyTarget } from "./daily-target";
 import { GroupPanel } from "./group-panel";
 import type { GroupSettings } from "./group-setup";
 import { LeaveEarlyDialog } from "./leave-early-dialog";
 import { PeerCard } from "./peer-card";
+import { PeerStrip } from "./peer-strip";
 import { RecapModal } from "./RecapModal";
 import { RoomTabs, type RoomTab } from "./room-tabs";
 import { secondaryButton } from "./styles";
@@ -195,23 +197,32 @@ export function RoomTimers({
 
   // In "each their own", someone's cat follows how they are doing. In "all
   // together" the shared cat does, so members' cats don't point anyone out.
-  const poseOf = (userId: string) => {
+  const moodOf = (userId: string) => {
     const part = session?.mode === "solo" ? parts.get(userId) : undefined;
     return (
-      (part && soloPose(part.state)) ??
-      restingPose(timerOf(userId).status, userId, now)
+      (part && soloMood(part.state)) ??
+      restingMood(timerOf(userId).status, userId, now)
     );
   };
 
-  const mood =
+  const sharedMood =
     session?.mode === "together"
       ? groupMood([...parts.values()].map((part) => part.state))
       : null;
   const today = daily.today(now, isReady ? timer : undefined);
-  const pose = mood ? GROUP_POSES[mood] : poseOf(currentUserId);
+  const mood = sharedMood ? GROUP_MOODS[sharedMood] : moodOf(currentUserId);
+  const { progress, caption } = sessionProgress(
+    elapsedSeconds(timer, now),
+    me && session && me.state !== "left"
+      ? {
+          focusedSeconds: me.focusedSeconds,
+          goalMinutes: session.goal_minutes,
+        }
+      : null,
+  );
   const speech =
-    (mood && groupSpeech(mood)) ??
-    (pose === "sad" ? "I missed you. Shall we try again?" : null) ??
+    (sharedMood && groupSpeech(sharedMood)) ??
+    (mood === "sad" ? "I missed you. Shall we try again?" : null) ??
     (today && dailySpeech({ ...today, status: timer.status }));
 
   const peerList = (
@@ -245,7 +256,7 @@ export function RoomTimers({
             status={peer.timer.status}
             time={showTime(peer.timer)}
             look={catOf(peer.id)}
-            pose={poseOf(peer.id)}
+            mood={moodOf(peer.id)}
           />
         ))}
       </ul>
@@ -254,9 +265,11 @@ export function RoomTimers({
 
   return (
     <>
-      <CatHouse
-        look={mood ? ROOM_CAT : catOf(currentUserId)}
-        pose={pose}
+      <CozyCatStage
+        look={sharedMood ? ROOM_CAT : catOf(currentUserId)}
+        mood={mood}
+        isTimerRunning={timer.status === "running"}
+        energyLevel={me?.state === "done" ? 1 : progress}
         // Waits for the session, or the cat would change its mind on loading.
         speech={isReady ? speech : null}
         hasSounds
@@ -265,12 +278,24 @@ export function RoomTimers({
       <TimerControls
         status={timer.status}
         time={showTime(timer)}
+        progress={me?.state === "done" ? 1 : progress}
+        caption={caption}
         // Starting before the saved time has loaded would overwrite it.
         disabled={!isReady}
         error={error}
         onStart={start}
         onPause={pause}
         onFinish={handleFinish}
+      />
+
+      <PeerStrip
+        peers={peers.map((peer) => ({
+          id: peer.id,
+          name: peer.id === currentUserId ? "You" : peer.name,
+          status: peer.timer.status,
+          look: catOf(peer.id),
+          mood: moodOf(peer.id),
+        }))}
       />
 
       {group.isLoaded && (

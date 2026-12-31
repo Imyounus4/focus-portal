@@ -1,18 +1,3 @@
-const RAIN = [
-  [52, 112],
-  [74, 140],
-  [96, 116],
-  [122, 150],
-  [146, 118],
-  [164, 146],
-  [60, 176],
-  [108, 182],
-  [150, 184],
-  [86, 206],
-]
-  .map(([x, y]) => `M${x} ${y}l-4 14`)
-  .join("");
-
 const STRIPES = Array.from({ length: 17 }, (_, i) => i * 44 - 160);
 const TOWN_WINDOWS = [
   [52, 224],
@@ -22,34 +7,49 @@ const TOWN_WINDOWS = [
   [156, 220],
 ];
 
-/**
- * The cat's house. Phones see the middle (0 to 390); wider screens also see the
- * bookcase and the plant. Colours follow the light and dark themes.
+/*
+ * The cat's house, in layers from back to front. Phones see the middle (0 to
+ * 390); wider screens also see the bookcase and the plant. Colours follow the
+ * light and dark themes. Both graphics modes draw these same layers.
  */
-export function HouseRoom() {
+
+export function HouseDefs() {
+  return (
+    <defs>
+      <linearGradient id="house-wall" x2="0" y2="1">
+        <stop stopColor="var(--house-wall-top)" />
+        <stop offset="1" stopColor="var(--house-wall-bottom)" />
+      </linearGradient>
+      <linearGradient id="house-sky" x2="0" y2="1">
+        <stop stopColor="var(--house-sky-top)" />
+        <stop offset="1" stopColor="var(--house-sky-bottom)" />
+      </linearGradient>
+      <linearGradient id="house-floor" x2="0" y2="1">
+        <stop stopColor="var(--house-floor-top)" />
+        <stop offset="1" stopColor="var(--house-floor-bottom)" />
+      </linearGradient>
+      <radialGradient id="house-glow">
+        <stop stopColor="#ffd98a" stopOpacity=".85" />
+        <stop offset=".45" stopColor="#ffb75e" stopOpacity=".35" />
+        <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="house-ray" x1="0" y1="0" x2=".7" y2="1">
+        <stop stopColor="var(--house-ray)" stopOpacity=".5" />
+        <stop offset="1" stopColor="var(--house-ray)" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="house-rim">
+        <stop offset=".55" stopColor="#ffdf9e" stopOpacity="0" />
+        <stop offset="1" stopColor="#ffdf9e" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+/** The wall, and the window with the dusk sky. */
+export function BackLayer() {
   return (
     <>
-      <defs>
-        <linearGradient id="house-wall" x2="0" y2="1">
-          <stop stopColor="var(--house-wall-top)" />
-          <stop offset="1" stopColor="var(--house-wall-bottom)" />
-        </linearGradient>
-        <linearGradient id="house-sky" x2="0" y2="1">
-          <stop stopColor="var(--house-sky-top)" />
-          <stop offset="1" stopColor="var(--house-sky-bottom)" />
-        </linearGradient>
-        <linearGradient id="house-floor" x2="0" y2="1">
-          <stop stopColor="var(--house-floor-top)" />
-          <stop offset="1" stopColor="var(--house-floor-bottom)" />
-        </linearGradient>
-        <radialGradient id="house-glow">
-          <stop stopColor="#ffd98a" stopOpacity=".85" />
-          <stop offset=".45" stopColor="#ffb75e" stopOpacity=".35" />
-          <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <rect x="-165" y="-60" width="720" height="400" fill="url(#house-wall)" />
+      <rect x="-190" y="-60" width="770" height="400" fill="url(#house-wall)" />
       <g fill="#fff" opacity=".06">
         {STRIPES.map((x) => (
           <rect key={x} x={x} y="-60" width="14" height="384" />
@@ -73,6 +73,7 @@ export function HouseRoom() {
         rx="4"
         fill="url(#house-sky)"
       />
+      <circle cx="146" cy="130" r="30" fill="var(--house-sun)" opacity=".22" />
       <circle cx="146" cy="130" r="14" fill="var(--house-sun)" />
       <path
         d="M34 214C60 196 84 220 110 204S156 208 176 200V248H34Z"
@@ -90,13 +91,6 @@ export function HouseRoom() {
             fill="#ffd98a"
           />
         ))}
-        <path
-          d={RAIN}
-          stroke="#cfe2f7"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          opacity=".7"
-        />
       </g>
       <path
         d="M102 100H108V248H102ZM34 170H176V176H34Z"
@@ -115,7 +109,34 @@ export function HouseRoom() {
         fill="#d98a5b"
       />
       <rect x="8" y="80" width="194" height="8" rx="4" fill="#3a1c1b" />
+    </>
+  );
+}
 
+/** Light falling from the window. */
+export function GodRays() {
+  return (
+    <path
+      d="M60 104L100 104 250 400 130 400ZM116 104L136 104 340 400 276 400ZM150 104L174 104 430 400 376 400Z"
+      fill="url(#house-ray)"
+    />
+  );
+}
+
+export const LampGlow = () => (
+  <circle
+    cx="292"
+    cy="205"
+    r="165"
+    fill="url(#house-glow)"
+    opacity="var(--house-lamp)"
+  />
+);
+
+/** Furniture and the floor. The lamp's glow is separate so it can flicker. */
+export function MidLayer() {
+  return (
+    <>
       {/* Shelf */}
       <rect
         x="204"
@@ -183,15 +204,15 @@ export function HouseRoom() {
 
       {/* Floor and rug */}
       <rect
-        x="-165"
+        x="-190"
         y="334"
-        width="720"
+        width="770"
         height="130"
         fill="url(#house-floor)"
       />
-      <rect x="-165" y="330" width="720" height="8" fill="var(--house-wood)" />
+      <rect x="-190" y="330" width="770" height="8" fill="var(--house-wood)" />
       <path
-        d="M-165 392H555M-40 338V392M260 338V392M90 392V460M430 392V460"
+        d="M-190 392H580M-40 338V392M260 338V392M90 392V460M430 392V460"
         stroke="#2f1719"
         strokeWidth="2"
         opacity=".35"
@@ -210,18 +231,17 @@ export function HouseRoom() {
       />
 
       {/* Lamp */}
-      <circle
-        cx="292"
-        cy="205"
-        r="165"
-        fill="url(#house-glow)"
-        opacity="var(--house-lamp)"
-      />
       <rect x="289" y="196" width="6" height="190" fill="#3a1c1b" />
       <ellipse cx="292" cy="388" rx="25" ry="6" fill="#3a1c1b" />
       <path d="M271 156H313L329 204H255Z" fill="#ffe2a3" />
       <path d="M255 204H329L326 195H258Z" fill="#ffc566" />
+    </>
+  );
+}
 
+export function Cushion() {
+  return (
+    <>
       {/* Cushion */}
       <ellipse cx="172" cy="392" rx="124" ry="20" fill="#7d2f35" />
       <ellipse cx="172" cy="384" rx="124" ry="20" fill="#e59a6c" />

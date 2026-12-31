@@ -43,7 +43,7 @@ export function CatPicker({
             >
               <CatFigure
                 look={{ coat: id, accessory: "none" }}
-                pose="awake"
+                mood="awake"
                 className="h-16"
               />
               {label}
@@ -75,7 +75,7 @@ export function CatPicker({
               >
                 <CatFigure
                   look={{ coat: look.coat, accessory: id }}
-                  pose="awake"
+                  mood="awake"
                   className={`h-16 ${isLocked ? "opacity-45" : ""}`}
                 />
                 {label}

@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <CatFigure
         look={{ coat: "ginger", accessory: "bell" }}
-        pose={isSignUp ? "awake" : "sleep"}
+        mood={isSignUp ? "awake" : "asleep"}
         className="-mb-3 h-36 self-center"
       />
       <div className={card}>

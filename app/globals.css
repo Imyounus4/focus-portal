@@ -19,16 +19,18 @@
 :root {
   color-scheme: dark;
   --panel: #54271f;
+  --panel-solid: rgb(86 40 33 / 0.985);
   --glass-shine: rgb(255 240 224 / 0.3);
   --page-top: #6e352b;
   --page-glow-1: rgb(255 176 92 / 0.32);
   --page-glow-2: rgb(214 84 84 / 0.34);
   --house-wall-top: #a65f42;
   --house-wall-bottom: #7a3f38;
-  --house-sky-top: #1f3357;
-  --house-sky-bottom: #4d6a8f;
-  --house-hills: #182842;
-  --house-sun: transparent;
+  --house-sky-top: #34305f;
+  --house-sky-bottom: #dd8a63;
+  --house-hills: #3a2647;
+  --house-sun: #fff0cf;
+  --house-ray: #ffd9ae;
   --house-floor-top: #6d3b2b;
   --house-floor-bottom: #45221f;
   --house-wood: #4a2623;
@@ -48,6 +50,7 @@
     --color-focus: #1d6438;
     --color-danger: #a3231b;
     --panel: #fff6ea;
+    --panel-solid: rgb(255 244 228 / 0.985);
     --glass-shine: rgb(255 255 255 / 0.9);
     --page-top: #ffe3bd;
     --page-glow-1: rgb(255 178 112 / 0.55);
@@ -58,6 +61,7 @@
     --house-sky-bottom: #dff3fb;
     --house-hills: #9cc487;
     --house-sun: #ffe08a;
+    --house-ray: #fffbe6;
     --house-floor-top: #b5744d;
     --house-floor-bottom: #8f5638;
     --house-wood: #7c4630;
@@ -183,6 +187,57 @@ dialog {
 
 @media (prefers-reduced-motion: reduce) {
   [class^="cat-"] {
+    animation: none;
+  }
+}
+
+/* Low-power graphics: solid panels, and nothing moves except the static scene's
+   breathing and lamp. The heavy parts aren't hidden here; they never mount. */
+[data-graphics="low-power"] {
+  --color-surface: var(--panel-solid);
+
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :is(.cat-tail, .cat-pounce, .cat-yarn, .cat-zzz, .cat-heart, .cat-breathe),
+  .animate-pulse {
+    animation: none;
+  }
+  .cat-stage-static .cat-breathe {
+    animation: cat-breathe 4.5s ease-in-out infinite;
+  }
+  .cat-stage-static .lamp-glow {
+    animation: lamp-flicker 5s ease-in-out infinite;
+  }
+}
+
+.cat-fade-in {
+  animation: cat-fade-in 150ms linear both;
+}
+.cat-fade-out {
+  animation: cat-fade-in 150ms linear reverse both;
+}
+
+@keyframes cat-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lamp-flicker {
+  40% {
+    opacity: 0.88;
+  }
+  55% {
+    opacity: 0.96;
+  }
+  70% {
+    opacity: 0.84;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-graphics] .cat-stage-static :is(.cat-breathe, .lamp-glow) {
     animation: none;
   }
 }

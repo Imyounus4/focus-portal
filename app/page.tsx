@@ -1,6 +1,6 @@
 import { NotebookPen, Timer, Users } from "lucide-react";
 import Link from "next/link";
-import { CatHouse } from "@/components/cat/cat-house";
+import { CozyCatStage } from "@/components/cat/cozy-cat-stage";
 import { ROOM_CAT } from "@/lib/cats";
 import { primaryButton, secondaryButton } from "@/components/styles";
 
@@ -45,9 +45,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <CatHouse
+      <CozyCatStage
         look={ROOM_CAT}
-        pose="sleep"
+        mood="asleep"
+        isTimerRunning
+        energyLevel={0.6}
         speech="Shh. Everyone is focusing."
         className="mb-10 h-80 sm:h-[26rem]"
       />

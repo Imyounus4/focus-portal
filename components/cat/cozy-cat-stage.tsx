@@ -1,11 +1,19 @@
 "use client";
 
 import { AudioLines, CloudRain, type LucideIcon } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { useCatSounds } from "@/hooks/use-cat-sounds";
+import { useGraphicsMode } from "@/hooks/use-graphics-mode";
+import type { CatInputs } from "@/lib/cat-rig";
 import type { CatSound } from "@/lib/cat-sounds";
 import type { CatLook } from "@/lib/cats";
-import { CatBody, type CatPose } from "./cat-body";
-import { HouseRoom } from "./house-room";
+import { StaticScene } from "./static-scene";
+
+// Only downloaded in Rich mode.
+const RichScene = lazy(() => import("./rich-scene"));
+
+/** Both scenes take exactly this, so neither can affect how the app behaves. */
+export type SceneProps = CatInputs & { look: CatLook };
 
 const SOUNDS: { id: CatSound; label: string; icon: LucideIcon }[] = [
   { id: "purr", label: "Purring", icon: AudioLines },
@@ -26,7 +34,7 @@ function SoundButtons() {
           type="button"
           aria-pressed={playing.includes(id)}
           onClick={() => toggle(id)}
-          className="glass inline-flex size-11 touch-manipulation items-center justify-center gap-2 rounded-full sm:w-auto sm:px-4 text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-ink"
+          className="glass inline-flex size-11 touch-manipulation items-center justify-center gap-2 rounded-full text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-ink sm:w-auto sm:px-4"
         >
           <Icon className="size-5" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">{label}</span>
@@ -38,7 +46,7 @@ function SoundButtons() {
 
 function Bubble({ speech, isSad }: { speech: string; isSad: boolean }) {
   return (
-    <div className="absolute inset-x-3 top-3 flex flex-col items-center">
+    <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-col items-center">
       <p
         role="status"
         className={`cat-bubble flex max-w-sm items-center gap-2.5 px-5 py-2.5 text-center leading-snug font-bold text-balance ${isSad ? "rounded-[2rem]" : "rounded-3xl"}`}
@@ -57,51 +65,35 @@ function Bubble({ speech, isSad }: { speech: string; isSad: boolean }) {
   );
 }
 
-type CatHouseProps = {
-  look: CatLook;
-  pose: CatPose;
+type CozyCatStageProps = SceneProps & {
   /** What the cat is thinking. Leave out while it isn't known yet. */
   speech?: string | null;
   hasSounds?: boolean;
   className?: string;
 };
 
-export function CatHouse({
-  look,
-  pose,
+/** The cat's house, drawn richly or simply depending on the graphics mode. */
+export function CozyCatStage({
   speech,
   hasSounds = false,
   className = "h-80 sm:h-96",
-}: CatHouseProps) {
+  ...scene
+}: CozyCatStageProps) {
+  const { mode } = useGraphicsMode();
+  const staticScene = <StaticScene {...scene} />;
+
   return (
     <div
       className={`relative isolate shrink-0 overflow-hidden rounded-[2rem] border border-line shadow-xl shadow-black/20 ${className}`}
     >
-      <svg
-        viewBox="-165 0 720 440"
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 size-full"
-      >
-        <HouseRoom />
-        <g transform="translate(172 384)">
-          <CatBody look={look} pose={pose} />
-          {pose === "sleep" && (
-            <g className="cat-zzz" fill="#ffe8c4" fontWeight="800">
-              <text x="-4" y="-112" fontSize="19">
-                z
-              </text>
-              <text x="12" y="-128" fontSize="25">
-                z
-              </text>
-              <text x="32" y="-146" fontSize="32">
-                z
-              </text>
-            </g>
-          )}
-        </g>
-      </svg>
-      {speech && <Bubble speech={speech} isSad={pose === "sad"} />}
+      {mode === "rich" ? (
+        <Suspense fallback={staticScene}>
+          <RichScene {...scene} />
+        </Suspense>
+      ) : (
+        staticScene
+      )}
+      {speech && <Bubble speech={speech} isSad={scene.mood === "sad"} />}
       {hasSounds && <SoundButtons />}
     </div>
   );
