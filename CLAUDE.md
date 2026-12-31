@@ -1,14 +1,14 @@
 # Focus Accountability Portal — Project Rules
 
 ## Overview
-A mobile-first multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, add notes or a photo after a session, and get AI flashcards and a quiz + weekly streaks. A cat-themed, glassy design.
+A mobile-first solo and multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, add notes or a photo after a session, and get AI flashcards and a quiz + weekly streaks. A standalone solo timer on `/` is planned (see Planned Features). A cat-themed, glassy design.
 
 ## Tech Stack
 - **Framework:** Next.js (App Router, TypeScript)
 - **3D cat:** `three`, `@react-three/fiber`, `@react-three/drei`
 - **Styling:** Tailwind CSS (mobile-first, clean dark/light UI, large tap targets for iOS/iPadOS)
 - **Database, Auth & Realtime:** Supabase (`@supabase/supabase-js` and `@supabase/ssr`)
-- **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite`
+- **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite` (text and image input)
 - **Hosting:** Vercel (auto-deploy from `main`)
 
 ## Architecture Rules (Critical)
@@ -16,8 +16,15 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 2. **Client-side elapsed calculation.** Each browser computes the displayed timer locally every second using:
    - If `running`: `accumulated_seconds + floor((Date.now() - new Date(started_at).getTime()) / 1000)`
    - If `paused` or `stopped`: `accumulated_seconds`
-3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/quiz`). A user's own key (BYOK) lives only in their `localStorage` as `user_gemini_api_key` and is sent in the `x-gemini-api-key` header. Never save it to Supabase or log it.
-4. **Supabase Realtime.** Subscribe to `postgres_changes` on `public.sessions` filtered by `room_id` to keep peer timers synced in real time.
+3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/quiz`). A user's own key (BYOK) lives only in their `localStorage` as `user_gemini_api_key` and is sent in the `x-gemini-api-key` header. Never save it to Supabase or log it. When it is present, the request uses the user's own quota. Otherwise the server's `GEMINI_API_KEY` is used, only for Pro users or those under the free daily limit.
+4. **Supabase Realtime.** Subscribe to `postgres_changes` on `public.sessions` and `public.recaps` filtered by `room_id` to keep peer timers and shared feeds synced in real time.
+
+## Planned Features
+The owner has asked for these, but they aren't built yet. Move each one out of this section when it ships.
+
+1. **Solo focus timer on `/`.** Usable at once, without signing in or joining a room. Stopwatch (counts up), and countdown/Pomodoro presets: 25 min, 50 min and custom. Keep the active timer in `localStorage` as `solo_timer_state`, using `started_at` and `accumulated_seconds` with the elapsed-time rule above. This is separate from the `solo` group session mode.
+2. **Solo sessions in stats.** Make `recaps.room_id` nullable, with `null` meaning a solo session, and count solo and group sessions in personal streaks and `/dashboard` stats. Today every recap needs a room, and the RLS policies on `recaps` check room membership, so owners need their own access to rows without a room.
+3. **"From Friends" switch in `/room/[id]`, off by default.** While off, hide other members' quizzes, flashcards and study logs. Always show live timers, study time totals, the leaderboard and the user's own recaps. Today `RecapFeed` shows everyone's recaps.
 
 ## Database Tables
 - `profiles`: `id` (uuid, PK -> auth.users), `display_name` (text), `avatar_url` (text), `is_pro` (boolean), `created_at` (timestamptz)
@@ -49,11 +56,12 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 ## Environment Variables Required
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `GEMINI_API_KEY`
+- `GEMINI_API_KEY` (server only)
+- `SUPABASE_SERVICE_ROLE_KEY` (server only, for payment webhooks). Needed only once PR #6 is merged.
 
 ## Workflow
 - Keep components small, modular, and strictly typed.
-- Always include a `public/manifest.json` so the app installs cleanly as an iOS/iPadOS Home Screen PWA.
+- Always keep `public/manifest.json` and the Apple touch metadata in `app/layout.tsx` so the app installs cleanly as an iOS/iPadOS Home Screen PWA.
 - After making changes, verify there are no TypeScript or Next.js build errors (`npm run build`).
 
 ## Study Kits
@@ -67,7 +75,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - They run SQL by hand in Supabase (SQL Editor → New query → paste → Run) before merging. Put each database change in a new file in `supabase/migrations/` that is safe to run twice, and send them the SQL.
 - They merge pull requests themselves. Ask before opening a new one.
 - This repo is public. Never put keys or personal details in it.
-- If a pasted spec clashes with an earlier decision here, keep the decision and say so. Specs have listed `ran_away` again after the owner chose `sad` with 💔.
+- If a pasted spec clashes with an earlier decision here, keep the decision and say so. Specs have listed `ran_away` again after the owner chose `sad` with 💔. A later one put the study kit in `ai_summary`, named `/api/recap` and asked for a dark-only design: keep `study_kit`, `/api/quiz`, and day and night colours.
 
 ## Lessons
 - The live database was partly set up by hand, so it can be stricter than the migrations. `recaps.ai_summary` was `not null` there, which broke saving quizzes. Don't assume a column is optional.
@@ -80,4 +88,6 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
   2. Fix its daily limit. The `enforce_recap_limit` trigger counts every recap, so it would block people using their own key and people saving without a quiz. Only quizzes on the app's key should count, as `quizzes_left_today()` does. Drop `recaps_left_today()`.
   3. Remove its `grant insert` and `grant update` on `profiles` in `20261231020000_pro_plan.sql`. They would let people change their locked name.
   4. Show its upgrade option when the API returns `byok_or_upgrade_required`.
+- PR #9 (profile page with goal and cat) is merged.
+- The names pop-up (`20261231060000_member_names.sql`) is on `claude/cool-cori-k5l1nb` and not merged yet.
 - Strict Focus Mode is set aside. It doesn't exist yet. Ask the owner what it should do before building it.
