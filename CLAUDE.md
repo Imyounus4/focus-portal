@@ -35,7 +35,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
 - `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
 - `goals`: `user_id` (uuid, PK), `title`, `target_date` (date), `started_at`. One per person, and only its owner can read it.
-- `member_names`: `user_id` (uuid, PK), `first_name`, `last_name`, `preferred_name`, `preferred_key` (unique, ignores capitals and invisible characters). Only its owner can read it. Set once through `set_my_names()`, which also copies the preferred name to `profiles.display_name`, the name roommates see. The owner wants names locked: users can't update `profiles` at all, and can insert only `id`. `NamesGate` shows the pop-up on the dashboard, profile and rooms until names are chosen.
+- `member_names`: `user_id` (uuid, PK), `first_name`, `last_name`, `preferred_name`, `preferred_key` (unique, ignores capitals and invisible characters). Only its owner can read it. Set once through `set_my_names()`, which also copies the preferred name to `profiles.display_name`, the name roommates see. The owner wants names locked: users can't update `profiles` at all, and can insert only `id`. `NamesGate` shows the pop-up on the home page, dashboard, profile and rooms until names are chosen.
 - `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.
 - `group_participants`: PK (`room_id`, `user_id`), `session_id`, `base_seconds`, `break_seconds`, `paused_at`, `outcome` (`active`|`done`|`left`|`removed`), `updated_at`. Rows whose `session_id` isn't the current one are old. Both group tables are read-only to users: changes go through `start_group_session`, `join_group_session`, `leave_group_session` and `end_group_session`, and a trigger on `sessions` tracks breaks and early finishes.
 
@@ -79,19 +79,18 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 
 ## Lessons
 - The live database was partly set up by hand, so it can be stricter than the migrations. `recaps.ai_summary` was `not null` there, which broke saving quizzes. Don't assume a column is optional.
+- An unexplained refusal on the live site can come from SQL that was run early. Ask for the error code, and list the triggers on the table before guessing.
 - Not yet confirmed on a real iPhone or iPad: 3D smoothness and battery use, Tilt, and sounds. If 3D is heavy, make it lighter.
 
 ## Status (31 December 2026)
 - PR #7 (cat house, group sessions, graphics modes, 3D Mochi, photo quizzes) is merged and live.
-- **PR #6 (Pro plan, Razorpay payments) is open on `claude/magical-fermat-j8yodr`. Don't merge it or run `20261231020000_pro_plan.sql` yet.** The owner has a problem on their side with it, so wait until they say it's sorted. Then:
-  1. Merge `main` into it. Conflicts: `CLAUDE.md`, `README.md`, `app/dashboard/page.tsx`, `app/layout.tsx`, `components/RecapModal.tsx`, `components/RoomTimers.tsx`, `components/peer-card.tsx`, `types/database.ts`, and `app/api/recap/route.ts`, which `main` deleted and should stay deleted.
+- **On hold: PR #6 (Pro plan, Razorpay payments).** The owner confirmed this again on 31 December. **It is open on `claude/magical-fermat-j8yodr`. Don't merge it or run `20261231020000_pro_plan.sql` yet.** The owner has a problem on their side with it, so wait until they say it's sorted. Then:
+  1. Merge `main` into it. Conflicts: `CLAUDE.md`, `README.md`, `app/api/recap/route.ts`, `app/dashboard/page.tsx`, `app/layout.tsx`, `app/page.tsx`, `components/RecapModal.tsx`, `components/RoomTimers.tsx`, `components/peer-card.tsx`, `middleware.ts`, `types/database.ts`, `utils/supabase/middleware.ts`. `main` deleted `app/api/recap/route.ts`, and it should stay deleted.
   2. Fix its daily limit. The `enforce_recap_limit` trigger counts every recap, so it would block people using their own key and people saving without a quiz. Only quizzes on the app's key should count, as `quizzes_left_today()` does. Drop `recaps_left_today()`. Take both out of `20261231020000_pro_plan.sql`, or running it again brings the limit back.
   3. Remove its `grant insert` and `grant update` on `profiles` in `20261231020000_pro_plan.sql`. They would let people change their locked name.
   4. Bring back its room limit only when the plan launches, and show a clear message when someone reaches it.
   5. Show its upgrade option when the API returns `byok_or_upgrade_required`.
-- PR #9 (profile page with goal and cat) is merged.
-- PR #10 (names pop-up, solo timer, "From Friends") is merged.
-- PR #11 (saving without a quiz always offered, clearer save errors) is merged.
-- **`20261231020000_pro_plan.sql` was run early on the live database.** Its trigger limiting saved sessions caused solo saves to fail with code P0001. `20261231080000_remove_recap_limit.sql` removed it, and the owner confirmed saving works. `20261231100000_remove_room_limit.sql` removes its limit of one room per free account: the owner wants no room limit until the Pro plan launches.
-- Deleting study logs (`20261231090000_delete_recaps.sql`) is on `claude/cool-cori-k5l1nb` with both of those files.
-- Strict Focus Mode is set aside. It doesn't exist yet. Ask the owner what it should do before building it.
+- PRs #9 to #12 are merged and live: profile page with goal and cat, names pop-up, solo timer, "From Friends", clearer save errors, and deleting study logs. The owner confirmed on the live site that saving, deleting and creating a second room work.
+- **`20261231020000_pro_plan.sql` was run early on the live database.** Its limits blocked solo saves (code P0001) and second rooms. `20261231080000_remove_recap_limit.sql` and `20261231100000_remove_room_limit.sql` removed them. The owner wants no room limit until the Pro plan launches.
+- Not yet confirmed live: a deleted group log disappearing from a roommate's screen without a refresh.
+- **On hold: Strict Focus Mode.** It doesn't exist yet. Ask the owner what it should do before building it.

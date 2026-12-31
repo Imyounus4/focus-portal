@@ -1,6 +1,7 @@
 # Focus Accountability Portal
 
-Mobile-first multiplayer focus rooms with peer-synced timers and AI quizzes from session notes.
+A mobile-first focus timer for studying alone or in rooms with peer-synced timers, with AI flashcards and
+quizzes from session notes. The solo timer works without an account.
 
 ## Getting started
 
@@ -23,8 +24,8 @@ npm run dev
   group sessions.
 - Then run `supabase/migrations/20261231040000_study_kits.sql`, which adds flashcards and quizzes to
   `recaps`, and the free daily quiz limit. Run it before deploying: saving a quiz needs it.
-- Then run `supabase/migrations/20261231050000_profile_page.sql`, which lets people change their own
-  name and adds goals. Run it before deploying: the profile page needs it.
+- Then run `supabase/migrations/20261231050000_profile_page.sql`, which adds goals for the profile
+  page. Run it before deploying: the profile page needs it.
 - Then run `supabase/migrations/20261231060000_member_names.sql`, which adds first, last and preferred
   names and locks them once chosen. Run it before deploying: the names pop-up needs it.
 - Then run `supabase/migrations/20261231070000_solo_sessions.sql`, which lets people save solo sessions
