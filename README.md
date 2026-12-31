@@ -25,6 +25,10 @@ npm run dev
   `recaps`, and the free daily quiz limit. Run it before deploying: saving a quiz needs it.
 - Then run `supabase/migrations/20261231050000_profile_page.sql`, which lets people change their own
   name and adds goals. Run it before deploying: the profile page needs it.
+- Then run `supabase/migrations/20261231060000_member_names.sql`, which adds first, last and preferred
+  names and locks them once chosen. Run it before deploying: the names pop-up needs it.
+- Then run `supabase/migrations/20261231070000_solo_sessions.sql`, which lets people save solo sessions
+  without a room. Run it before deploying: saving a solo session needs it.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.
 

@@ -6,13 +6,26 @@ type TimerRingProps = {
   /** From 0 to 1. */
   progress: number;
   caption: string;
+  isLarge?: boolean;
 };
 
-export function TimerRing({ time, progress, caption }: TimerRingProps) {
+export function TimerRing({
+  time,
+  progress,
+  caption,
+  isLarge = false,
+}: TimerRingProps) {
   // Hours need smaller digits to stay inside the ring.
-  const size = time.length > 5 ? "text-[1.7rem]" : "text-[2.6rem]";
+  const isLong = time.length > 5;
+  const size = isLarge
+    ? isLong
+      ? "text-5xl"
+      : "text-7xl"
+    : isLong
+      ? "text-[1.7rem]"
+      : "text-[2.6rem]";
   return (
-    <div className="relative size-40 shrink-0">
+    <div className={`relative shrink-0 ${isLarge ? "size-72" : "size-40"}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true" className="-rotate-90">
         <circle
           cx="50"

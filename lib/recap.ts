@@ -1,4 +1,5 @@
 import type { Recap } from "@/types/database";
+import type { StudyKit } from "./study-kit";
 
 /** Shared by the recap form and the API route that validates it. */
 export const MAX_NOTE_LENGTH = 4000;
@@ -15,7 +16,8 @@ export type ImageType = (typeof IMAGE_TYPES)[number];
 export const KEY_OR_UPGRADE_REQUIRED = "byok_or_upgrade_required";
 
 export type QuizRequest = {
-  roomId: string;
+  /** Null for a solo session. */
+  roomId: string | null;
   durationMinutes: number;
   /** May be empty when there is a photo. */
   rawNote: string;
@@ -23,4 +25,7 @@ export type QuizRequest = {
   mimeType?: ImageType;
 };
 
-export type QuizResponse = Recap | { error: string };
+/** Made with a signed-out person's own key. It isn't saved anywhere. */
+export type GuestQuiz = { isGuest: true; study_kit: StudyKit };
+
+export type QuizResponse = Recap | GuestQuiz | { error: string };

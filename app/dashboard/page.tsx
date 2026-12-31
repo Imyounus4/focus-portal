@@ -2,8 +2,9 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SettingsButton } from "@/components/settings-button";
+import { NamesGate } from "@/components/names/names-gate";
 import { SubmitButton } from "@/components/submit-button";
+import { TopNav } from "@/components/top-nav";
 import { fallbackDisplayName } from "@/lib/profile";
 import { defaultCat, loadCats } from "@/lib/cats";
 import { loadRecapHistory } from "@/lib/recap-history";
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-5 pt-6 pb-12">
+      <TopNav />
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold">{displayName}</h1>
@@ -64,12 +66,9 @@ export default async function DashboardPage() {
             <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <SettingsButton />
-          <form action={signOut}>
-            <SubmitButton variant="secondary">Sign Out</SubmitButton>
-          </form>
-        </div>
+        <form action={signOut} className="shrink-0">
+          <SubmitButton variant="secondary">Sign Out</SubmitButton>
+        </form>
       </header>
 
       <HomeCat
@@ -97,6 +96,7 @@ export default async function DashboardPage() {
           <JoinRoomForm />
         </div>
       </HomeCat>
+      <NamesGate userId={user.id} />
     </main>
   );
 }

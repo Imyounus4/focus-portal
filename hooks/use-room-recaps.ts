@@ -6,7 +6,7 @@ import type { Recap } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
 import { openRoomChannel } from "@/utils/supabase/room-channel";
 
-const RECAP_LIMIT = 20;
+export const RECAP_LIMIT = 20;
 
 export type FeedRecap = Recap & { authorName: string };
 
@@ -22,32 +22,44 @@ function mergeRecaps(current: FeedRecap[], incoming: FeedRecap[]) {
   const byId = new Map(
     [...current, ...incoming].map((recap) => [recap.id, recap]),
   );
-  return [...byId.values()]
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-    .slice(0, RECAP_LIMIT);
+  return [...byId.values()].sort(
+    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at),
+  );
 }
 
-/** The room's latest recaps, newest first, or null until they load. */
-export function useRoomRecaps(roomId: string) {
+/**
+ * The room's latest recaps, newest first, or null until they load. The user's
+ * own are loaded separately, so a busy room can't push them off the list.
+ */
+export function useRoomRecaps(roomId: string, currentUserId: string) {
   const [recaps, setRecaps] = useState<FeedRecap[] | null>(null);
   const [hasError, setHasError] = useState(false);
 
   const reload = useCallback(async () => {
-    const { data, error } = await createClient()
-      .from("recaps")
-      .select("*")
-      .eq("room_id", roomId)
-      .order("created_at", { ascending: false })
-      .limit(RECAP_LIMIT);
+    const latest = () =>
+      createClient()
+        .from("recaps")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: false })
+        .limit(RECAP_LIMIT);
+    const [own, all] = await Promise.all([
+      latest().eq("user_id", currentUserId),
+      latest(),
+    ]);
+    const error = own.error ?? all.error;
     if (error) {
       console.error("Could not load recaps:", error.message);
       setHasError(true);
       return;
     }
-    const loaded = await withAuthors(data);
+    const loaded = await withAuthors([
+      ...(own.data ?? []),
+      ...(all.data ?? []),
+    ]);
     setRecaps((current) => mergeRecaps(current ?? [], loaded));
     setHasError(false);
-  }, [roomId]);
+  }, [roomId, currentUserId]);
 
   useEffect(() => {
     const close = openRoomChannel({
@@ -80,5 +92,13 @@ export function useRoomRecaps(roomId: string) {
     };
   }, [roomId, reload]);
 
-  return { recaps, hasError, reload };
+  return {
+    mine:
+      recaps
+        ?.filter((recap) => recap.user_id === currentUserId)
+        .slice(0, RECAP_LIMIT) ?? null,
+    everyone: recaps?.slice(0, RECAP_LIMIT) ?? null,
+    hasError,
+    reload,
+  };
 }

@@ -1,14 +1,20 @@
 import { createClient } from "@/utils/supabase/client";
 import { GEMINI_KEY_HEADER } from "./gemini-key";
 import type { QuizRequest, QuizResponse } from "./recap";
+import { parseStudyKit, type StudyKit } from "./study-kit";
 
 const FAILED = "Couldn't save your recap. Check your connection and try again.";
 
-/** Returns an error message or code, or null once the quiz is saved. */
+type QuizResult =
+  /** A message or code. */
+  | { error: string }
+  /** The kit is only for signed-out people, whose quiz isn't saved. */
+  | { error: null; guestKit: StudyKit | null };
+
 export async function saveWithQuiz(
   body: QuizRequest,
   geminiKey: string | null,
-): Promise<string | null> {
+): Promise<QuizResult> {
   try {
     const response = await fetch("/api/quiz", {
       method: "POST",
@@ -18,11 +24,15 @@ export async function saveWithQuiz(
       },
       body: JSON.stringify(body),
     });
-    if (response.ok) return null;
     const result = (await response.json()) as QuizResponse;
-    return "error" in result ? result.error : FAILED;
+    if (!response.ok) {
+      return { error: "error" in result ? result.error : FAILED };
+    }
+    if (!("isGuest" in result)) return { error: null, guestKit: null };
+    const guestKit = parseStudyKit(result.study_kit);
+    return guestKit ? { error: null, guestKit } : { error: FAILED };
   } catch {
-    return FAILED;
+    return { error: FAILED };
   }
 }
 

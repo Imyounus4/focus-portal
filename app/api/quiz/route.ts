@@ -26,7 +26,8 @@ function fail(status: number, error: string) {
 }
 
 type QuizInput = {
-  roomId: string;
+  /** Null for a solo session. */
+  roomId: string | null;
   durationMinutes: number;
   rawNote: string;
   image: { data: string; mimeType: ImageType } | null;
@@ -38,7 +39,7 @@ function parseRequest(body: unknown): QuizInput | string {
   const { roomId, durationMinutes, rawNote, imageBase64, mimeType } =
     body as Record<string, unknown>;
 
-  if (!isUuid(roomId)) return "A valid roomId is required.";
+  if (roomId !== null && !isUuid(roomId)) return "That room isn't valid.";
   if (
     typeof durationMinutes !== "number" ||
     !Number.isInteger(durationMinutes) ||
@@ -76,28 +77,31 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return fail(401, "Sign in to save a recap.");
-
   // Never log or save this. It is only passed on to Google.
   const userKey = request.headers.get(GEMINI_KEY_HEADER)?.trim() || undefined;
   if (userKey && !looksLikeGeminiKey(userKey)) {
     return fail(400, "That doesn't look like a Gemini key. Check AI Settings.");
   }
+  // Signed-out people can make a solo quiz, but only on their own key.
+  if (!user && !userKey) return fail(401, "Sign in to save a recap.");
 
   const input = parseRequest(await request.json().catch(() => null));
   if (typeof input === "string") return fail(400, input);
 
-  // RLS hides rooms from non-members. Checking first avoids a wasted AI call.
-  const { data: room, error: roomError } = await supabase
-    .from("rooms")
-    .select("id")
-    .eq("id", input.roomId)
-    .maybeSingle();
-  if (roomError) {
-    console.error("Could not check room:", roomError.message);
-    return fail(500, SAVE_FAILED);
+  if (input.roomId) {
+    if (!user) return fail(401, "Sign in to save a recap.");
+    // RLS hides rooms from non-members. Checking first avoids a wasted AI call.
+    const { data: room, error: roomError } = await supabase
+      .from("rooms")
+      .select("id")
+      .eq("id", input.roomId)
+      .maybeSingle();
+    if (roomError) {
+      console.error("Could not check room:", roomError.message);
+      return fail(500, SAVE_FAILED);
+    }
+    if (!room) return fail(404, "You're not in this room.");
   }
-  if (!room) return fail(404, "You're not in this room.");
 
   if (!userKey) {
     // Null means unlimited, for Pro.
@@ -128,6 +132,13 @@ export async function POST(request: Request) {
       422,
       "There wasn't enough to make a quiz from. Try a clearer photo or add a few words.",
     );
+  }
+
+  if (!user) {
+    return NextResponse.json<QuizResponse>({
+      isGuest: true,
+      study_kit: quiz.studyKit,
+    });
   }
 
   const { data, error } = await supabase
