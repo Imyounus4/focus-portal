@@ -10,6 +10,12 @@ alter table public.recaps
   -- True when the person's own Gemini key paid for it. The key is never stored.
   add column if not exists used_own_key boolean not null default false;
 
+-- Some databases were set up with these required. Quiz recaps have no summary,
+-- and recaps saved without a quiz have neither.
+alter table public.recaps
+  alter column ai_summary drop not null,
+  alter column focus_tag drop not null;
+
 -- Quizzes the signed-in user has left today on the app's own Gemini key, or null
 -- if unlimited. Days start at midnight in India. This sees every recap, including
 -- those from rooms they have left, so leaving a room doesn't reset the count.
