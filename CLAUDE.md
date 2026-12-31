@@ -23,6 +23,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - `/` is the solo timer (`components/SoloTimer.tsx`) and works signed out. Stopwatch, 25 min, 50 min or custom. State lives only in `localStorage` as `solo_timer_state` (`status`, `started_at`, `accumulated_seconds`, `target_minutes`), using the elapsed-time rule above. A countdown stops counting at its end. This is separate from the `solo` group session mode.
 - Finishing opens `RecapModal` with `roomId={null}`. Signed-out people can make a quiz only with their own key, and it isn't saved.
 - `TopNav` is on `/`, the dashboard, profile and rooms.
+- The installed app opens on `/` (`start_url` in `public/manifest.json`). Keep the manifest `id` as `/dashboard`: it only identifies the app, and changing it would make existing installs count as a different app.
 - **"From Friends"** in `RecapFeed` is off on every visit: only the user's own study logs show. It is a viewing choice, not a permission: room members can still read each other's recaps.
 
 ## Database Tables
