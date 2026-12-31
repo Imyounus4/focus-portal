@@ -1,4 +1,5 @@
 import { ConfirmAction } from "@/components/confirm-action";
+import { ProBadge } from "@/components/pro-badge";
 import { card } from "@/components/styles";
 import type { RoomPerson } from "@/lib/room-members";
 import { removeMember } from "./actions";
@@ -27,15 +28,18 @@ export function MemberList({
         </p>
       )}
       <ul className="divide-y divide-line">
-        {members?.map(({ id, name }) => (
+        {members?.map(({ id, name, isPro }) => (
           <li
             key={id}
             className="flex min-h-16 items-center justify-between gap-3 py-2"
           >
             <div className="min-w-0">
-              <p className="truncate font-medium">
-                {name}
-                {id === currentUserId && " (you)"}
+              <p className="flex items-center gap-2 font-medium">
+                <span className="truncate">
+                  {name}
+                  {id === currentUserId && " (you)"}
+                </span>
+                {isPro && <ProBadge />}
               </p>
               {id === ownerId && <p className="text-sm text-muted">Owner</p>}
             </div>

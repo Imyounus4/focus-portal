@@ -39,8 +39,9 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isLogin = pathname === "/login";
+  const isPublic = isLogin || pathname === "/pricing";
 
-  if (!user && !isLogin) {
+  if (!user && !isPublic) {
     return redirectTo(`/login?next=${encodeURIComponent(pathname)}`);
   }
   if (user && isLogin && request.method === "GET") {

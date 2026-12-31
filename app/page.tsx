@@ -23,7 +23,15 @@ const features = [
 export default function LandingPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 pt-6 pb-12">
-      <p className="text-lg font-bold">Focus Portal</p>
+      <div className="flex items-center justify-between">
+        <p className="text-lg font-bold">Focus Portal</p>
+        <Link
+          href="/pricing"
+          className="inline-flex min-h-12 items-center px-2 font-medium text-muted hover:text-foreground"
+        >
+          Pricing
+        </Link>
+      </div>
 
       <section className="flex flex-col gap-6 py-16 sm:py-24">
         <h1 className="max-w-2xl text-4xl leading-tight font-bold tracking-tight text-balance sm:text-6xl">
