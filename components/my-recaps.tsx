@@ -15,7 +15,7 @@ export const MyRecaps = memo(function MyRecaps({
   userId,
   savedCount,
 }: MyRecapsProps) {
-  const { recaps, hasError, reload } = useMyRecaps(userId, savedCount);
+  const { recaps, hasError, reload, remove } = useMyRecaps(userId, savedCount);
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">Your study logs</h2>
@@ -23,6 +23,8 @@ export const MyRecaps = memo(function MyRecaps({
         recaps={recaps}
         hasError={hasError}
         onRetry={() => void reload()}
+        currentUserId={userId}
+        onDeleted={remove}
         emptyText="Nothing yet. Finish a session to save your first one."
       />
     </section>

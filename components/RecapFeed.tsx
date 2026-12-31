@@ -10,7 +10,7 @@ type RecapFeedProps = { roomId: string; currentUserId: string };
 /** The user's own study logs, plus everyone else's once they ask for them. */
 export function RecapFeed({ roomId, currentUserId }: RecapFeedProps) {
   const [showsFriends, setShowsFriends] = useState(false);
-  const { mine, everyone, hasError, reload } = useRoomRecaps(
+  const { mine, everyone, hasError, reload, remove } = useRoomRecaps(
     roomId,
     currentUserId,
   );
@@ -46,6 +46,8 @@ export function RecapFeed({ roomId, currentUserId }: RecapFeedProps) {
         recaps={showsFriends ? everyone : mine}
         hasError={hasError}
         onRetry={() => void reload()}
+        currentUserId={currentUserId}
+        onDeleted={remove}
         emptyText={
           showsFriends
             ? "Nobody has saved a session yet."

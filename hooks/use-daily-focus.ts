@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { onRecapDeleted } from "@/lib/delete-recap";
 import { elapsedSeconds, type TimerState } from "@/lib/timer";
 import type { FocusSession } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
@@ -90,9 +91,11 @@ export function useDailyFocus(userId: string, roomId?: string) {
       if (document.visibilityState === "visible") void reload();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    const stopListening = onRecapDeleted(() => void reload());
     return () => {
       clearTimeout(firstLoad);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      stopListening();
     };
   }, [reload]);
 
