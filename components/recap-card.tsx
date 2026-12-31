@@ -1,11 +1,15 @@
 import { ChevronRight } from "lucide-react";
 import type { FeedRecap } from "@/hooks/use-room-recaps";
 import { formatMinutes, formatTimeAgo } from "@/lib/duration";
+import { parseStudyKit } from "@/lib/study-kit";
+import { StudyKitCard } from "./StudyKitCard";
 import { card } from "./styles";
 
 const pill = "rounded-full px-3 py-1 text-sm font-medium";
 
 export function RecapCard({ recap, now }: { recap: FeedRecap; now: number }) {
+  const studyKit = parseStudyKit(recap.study_kit);
+
   return (
     <li className={`${card} flex flex-col gap-3`}>
       <div className="flex items-baseline justify-between gap-3">
@@ -37,19 +41,23 @@ export function RecapCard({ recap, now }: { recap: FeedRecap; now: number }) {
           ))}
         </ul>
       )}
-      <details className="group">
-        <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1 text-sm font-medium text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <ChevronRight
-            className="size-4 transition-transform group-open:rotate-90"
-            aria-hidden="true"
-          />
-          <span className="group-open:hidden">Show raw note</span>
-          <span className="hidden group-open:inline">Hide raw note</span>
-        </summary>
-        <p className="border-l-2 border-line pl-4 whitespace-pre-wrap text-muted wrap-anywhere">
-          {recap.raw_note}
-        </p>
-      </details>
+      {studyKit && <StudyKitCard kit={studyKit} />}
+      {/* Photo-only recaps have no note. */}
+      {recap.raw_note && (
+        <details className="group">
+          <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1 text-sm font-medium text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <ChevronRight
+              className="size-4 transition-transform group-open:rotate-90"
+              aria-hidden="true"
+            />
+            <span className="group-open:hidden">Show raw note</span>
+            <span className="hidden group-open:inline">Hide raw note</span>
+          </summary>
+          <p className="border-l-2 border-line pl-4 whitespace-pre-wrap text-muted wrap-anywhere">
+            {recap.raw_note}
+          </p>
+        </details>
+      )}
     </li>
   );
 }

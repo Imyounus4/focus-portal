@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { SettingsButton } from "@/components/settings-button";
 import { SubmitButton } from "@/components/submit-button";
 import { fallbackDisplayName } from "@/lib/profile";
 import { defaultCat, loadCats } from "@/lib/cats";
@@ -55,9 +56,12 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted">Signed in as</p>
           <h1 className="truncate text-2xl font-bold">{displayName}</h1>
         </div>
-        <form action={signOut} className="shrink-0">
-          <SubmitButton variant="secondary">Sign Out</SubmitButton>
-        </form>
+        <div className="flex shrink-0 gap-2">
+          <SettingsButton />
+          <form action={signOut}>
+            <SubmitButton variant="secondary">Sign Out</SubmitButton>
+          </form>
+        </div>
       </header>
 
       <HomeCat

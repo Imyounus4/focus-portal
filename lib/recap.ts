@@ -3,10 +3,24 @@ import type { Recap } from "@/types/database";
 /** Shared by the recap form and the API route that validates it. */
 export const MAX_NOTE_LENGTH = 4000;
 
-export type RecapRequest = {
+/** Keep in step with quizzes_left_today() in 20261231040000_study_kits.sql. */
+export const FREE_DAILY_QUIZZES = 5;
+
+/** Vercel refuses requests over 4.5 MB, so this leaves room for the rest. */
+export const MAX_IMAGE_BASE64_LENGTH = 4_000_000;
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type ImageType = (typeof IMAGE_TYPES)[number];
+
+/** The error code when someone has no key and no free quizzes left. */
+export const KEY_OR_UPGRADE_REQUIRED = "byok_or_upgrade_required";
+
+export type QuizRequest = {
   roomId: string;
   durationMinutes: number;
+  /** May be empty when there is a photo. */
   rawNote: string;
+  imageBase64?: string;
+  mimeType?: ImageType;
 };
 
-export type RecapResponse = Recap | { error: string };
+export type QuizResponse = Recap | { error: string };

@@ -204,6 +204,9 @@ dialog {
   .animate-pulse {
     animation: none;
   }
+  .flip-card {
+    transition: none;
+  }
   .cat-stage-static .cat-breathe {
     animation: cat-breathe 4.5s ease-in-out infinite;
   }

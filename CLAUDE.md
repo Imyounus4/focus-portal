@@ -16,7 +16,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 2. **Client-side elapsed calculation.** Each browser computes the displayed timer locally every second using:
    - If `running`: `accumulated_seconds + floor((Date.now() - new Date(started_at).getTime()) / 1000)`
    - If `paused` or `stopped`: `accumulated_seconds`
-3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/recap`).
+3. **Server-side AI calls only.** Never expose `GEMINI_API_KEY` to the client. All Gemini calls must go through Next.js API routes (e.g., `/api/quiz`). A user's own key (BYOK) lives only in their `localStorage` as `user_gemini_api_key` and is sent in the `x-gemini-api-key` header. Never save it to Supabase or log it.
 4. **Supabase Realtime.** Subscribe to `postgres_changes` on `public.sessions` filtered by `room_id` to keep peer timers synced in real time.
 
 ## Database Tables
@@ -24,7 +24,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `rooms`: `id` (uuid, PK), `name` (text), `invite_code` (text, unique), `created_by` (uuid), `created_at` (timestamptz)
 - `room_members`: `room_id` (uuid), `user_id` (uuid), `joined_at` (timestamptz), PK (`room_id`, `user_id`). Rooms are private: RLS on `rooms`, `sessions` and `recaps` requires membership, and users join only through the `join_room(code)` function. Membership and code changes also go through functions: `leave_room`, `remove_room_member` (also changes the code) and `change_invite_code`. `rooms.created_by` is the current owner and passes to the longest-standing member when the owner leaves.
 - `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz, set by a database trigger). Unique on (`room_id`, `user_id`).
-- `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
+- `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `study_kit` (jsonb, null for plain recaps), `used_own_key` (boolean), `created_at` (timestamptz). `ai_summary` is only on older recaps. Always read `study_kit` through `parseStudyKit()`. `quizzes_left_today()` counts free quizzes (5 a day, null for Pro), leaving out those made with a user's own key.
 - `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
 - `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
 - `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.

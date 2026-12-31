@@ -47,6 +47,9 @@ export type Recap = {
   raw_note: string;
   ai_summary: string | null;
   focus_tag: string | null;
+  /** Read it with parseStudyKit(). Null for a plain recap. */
+  study_kit: unknown;
+  used_own_key: boolean;
   created_at: string;
 };
 
@@ -106,6 +109,10 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       join_room: { Args: { code: string }; Returns: string | null };
+      quizzes_left_today: {
+        Args: Record<never, never>;
+        Returns: number | null;
+      };
       start_group_session: {
         Args: {
           target_room_id: string;
