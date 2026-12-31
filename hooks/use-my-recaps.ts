@@ -30,5 +30,8 @@ export function useMyRecaps(userId: string, savedCount: number) {
     return () => clearTimeout(load);
   }, [reload, savedCount]);
 
-  return { recaps, hasError, reload };
+  const remove = (id: string) =>
+    setRecaps((current) => current?.filter((recap) => recap.id !== id) ?? null);
+
+  return { recaps, hasError, reload, remove };
 }

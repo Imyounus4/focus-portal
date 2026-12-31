@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadDisplayNames } from "@/lib/display-names";
 import type { Recap } from "@/types/database";
 import { createClient } from "@/utils/supabase/client";
@@ -34,8 +34,18 @@ function mergeRecaps(current: FeedRecap[], incoming: FeedRecap[]) {
 export function useRoomRecaps(roomId: string, currentUserId: string) {
   const [recaps, setRecaps] = useState<FeedRecap[] | null>(null);
   const [hasError, setHasError] = useState(false);
+  // What changed live while a reload was on its way, so its older answer can't
+  // drop a new recap or bring back a deleted one.
+  const arrived = useRef<FeedRecap[]>([]);
+  const removedIds = useRef(new Set<string>());
+
+  const remove = useCallback((id: string) => {
+    removedIds.current.add(id);
+    setRecaps((current) => current?.filter((recap) => recap.id !== id) ?? null);
+  }, []);
 
   const reload = useCallback(async () => {
+    arrived.current = [];
     const latest = () =>
       createClient()
         .from("recaps")
@@ -57,7 +67,12 @@ export function useRoomRecaps(roomId: string, currentUserId: string) {
       ...(own.data ?? []),
       ...(all.data ?? []),
     ]);
-    setRecaps((current) => mergeRecaps(current ?? [], loaded));
+    // Replaces the list, so recaps deleted by others while away disappear.
+    setRecaps(
+      mergeRecaps(loaded, arrived.current).filter(
+        (recap) => !removedIds.current.has(recap.id),
+      ),
+    );
     setHasError(false);
   }, [roomId, currentUserId]);
 
@@ -66,19 +81,29 @@ export function useRoomRecaps(roomId: string, currentUserId: string) {
       name: `room-recaps:${roomId}`,
       reload: () => void reload(),
       listen: (channel) =>
-        channel.on<Recap>(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "recaps",
-            filter: `room_id=eq.${roomId}`,
-          },
-          async ({ new: recap }) => {
-            const added = await withAuthors([recap]);
-            setRecaps((current) => mergeRecaps(current ?? [], added));
-          },
-        ),
+        channel
+          .on<Recap>(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "recaps",
+              filter: `room_id=eq.${roomId}`,
+            },
+            async ({ new: recap }) => {
+              const added = await withAuthors([recap]);
+              arrived.current.push(...added);
+              setRecaps((current) => mergeRecaps(current ?? [], added));
+            },
+          )
+          // Deletes can't be filtered by room, and only say which id has gone.
+          .on<Recap>(
+            "postgres_changes",
+            { event: "DELETE", schema: "public", table: "recaps" },
+            ({ old }) => {
+              if (old.id) remove(old.id);
+            },
+          ),
     });
 
     // iOS drops the connection in the background, so catch up on return.
@@ -90,7 +115,7 @@ export function useRoomRecaps(roomId: string, currentUserId: string) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       close();
     };
-  }, [roomId, reload]);
+  }, [roomId, reload, remove]);
 
   return {
     mine:
@@ -100,5 +125,6 @@ export function useRoomRecaps(roomId: string, currentUserId: string) {
     everyone: recaps?.slice(0, RECAP_LIMIT) ?? null,
     hasError,
     reload,
+    remove,
   };
 }

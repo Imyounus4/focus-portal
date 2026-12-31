@@ -1,13 +1,22 @@
 import { ChevronRight } from "lucide-react";
 import type { FeedRecap } from "@/hooks/use-room-recaps";
 import { formatMinutes, formatTimeAgo } from "@/lib/duration";
+import type { FormState } from "@/lib/form-state";
 import { parseStudyKit } from "@/lib/study-kit";
+import { ConfirmAction } from "./confirm-action";
 import { StudyKitCard } from "./StudyKitCard";
 import { card } from "./styles";
 
 const pill = "rounded-full px-3 py-1 text-sm font-medium";
 
-export function RecapCard({ recap, now }: { recap: FeedRecap; now: number }) {
+type RecapCardProps = {
+  recap: FeedRecap;
+  now: number;
+  /** Only for the user's own. */
+  onDelete?: () => Promise<FormState>;
+};
+
+export function RecapCard({ recap, now, onDelete }: RecapCardProps) {
   const studyKit = parseStudyKit(recap.study_kit);
 
   return (
@@ -57,6 +66,19 @@ export function RecapCard({ recap, now }: { recap: FeedRecap; now: number }) {
             {recap.raw_note}
           </p>
         </details>
+      )}
+      {onDelete && (
+        <div className="self-end">
+          <ConfirmAction
+            trigger="Delete"
+            triggerLabel={`Delete study log from ${formatTimeAgo(recap.created_at, now)}`}
+            title="Delete this study log?"
+            body={`Its note, quiz and ${formatMinutes(recap.duration_minutes)} of focus time will be gone for good. Your totals and streak may go down.`}
+            confirmLabel="Delete"
+            confirmVariant="danger"
+            action={onDelete}
+          />
+        </div>
       )}
     </li>
   );
