@@ -1,7 +1,7 @@
 # Focus Accountability Portal — Project Rules
 
 ## Overview
-A mobile-first multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, drop messy post-session notes, and get clean AI summaries + weekly streaks.
+A mobile-first multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, add notes or a photo after a session, and get AI flashcards and a quiz + weekly streaks. A cat-themed, glassy design.
 
 ## Tech Stack
 - **Framework:** Next.js (App Router, TypeScript)
@@ -53,3 +53,28 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - Keep components small, modular, and strictly typed.
 - Always include a `public/manifest.json` so the app installs cleanly as an iOS/iPadOS Home Screen PWA.
 - After making changes, verify there are no TypeScript or Next.js build errors (`npm run build`).
+
+## Study Kits
+- `RecapModal` sends a note, a photo, or both to `/api/quiz`. `lib/compress-image.ts` shrinks photos in the browser first (1200px wide, JPEG 0.7). Photos are never saved.
+- "Save Without a Quiz" inserts a plain recap directly, so a session is never lost when the AI fails or the limit is reached.
+- Without a key and over the limit, the API returns 403 `byok_or_upgrade_required`.
+- `FREE_DAILY_QUIZZES` in `lib/recap.ts` must match `quizzes_left_today()` in the database.
+
+## Working With the Owner
+- The owner isn't a developer. Use plain language and exact click-by-click steps.
+- They run SQL by hand in Supabase (SQL Editor → New query → paste → Run) before merging. Put each database change in a new file in `supabase/migrations/` that is safe to run twice, and send them the SQL.
+- They merge pull requests themselves. Ask before opening a new one.
+- This repo is public. Never put keys or personal details in it.
+- If a pasted spec clashes with an earlier decision here, keep the decision and say so. Specs have listed `ran_away` again after the owner chose `sad` with 💔.
+
+## Lessons
+- The live database was partly set up by hand, so it can be stricter than the migrations. `recaps.ai_summary` was `not null` there, which broke saving quizzes. Don't assume a column is optional.
+- Not yet confirmed on a real iPhone or iPad: 3D smoothness and battery use, Tilt, and sounds. If 3D is heavy, make it lighter.
+
+## Status (31 December 2026)
+- PR #7 (cat house, group sessions, graphics modes, 3D Mochi, photo quizzes) is merged and live.
+- **PR #6 (Pro plan, Razorpay payments) is open on `claude/magical-fermat-j8yodr`. Don't merge it or run `20261231020000_pro_plan.sql` yet.** The owner has a problem on their side with it, so wait until they say it's sorted. Then:
+  1. Merge `main` into it. Conflicts: `CLAUDE.md`, `README.md`, `app/dashboard/page.tsx`, `app/layout.tsx`, `components/RecapModal.tsx`, `components/RoomTimers.tsx`, `components/peer-card.tsx`, `types/database.ts`, and `app/api/recap/route.ts`, which `main` deleted and should stay deleted.
+  2. Fix its daily limit. The `enforce_recap_limit` trigger counts every recap, so it would block people using their own key and people saving without a quiz. Only quizzes on the app's key should count, as `quizzes_left_today()` does. Drop `recaps_left_today()`.
+  3. Show its upgrade option when the API returns `byok_or_upgrade_required`.
+- Strict Focus Mode is set aside. It doesn't exist yet. Ask the owner what it should do before building it.
