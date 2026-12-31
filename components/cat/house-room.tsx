@@ -10,7 +10,7 @@ const TOWN_WINDOWS = [
 /*
  * The cat's house, in layers from back to front. Phones see the middle (0 to
  * 390); wider screens also see the bookcase and the plant. Colours follow the
- * light and dark themes. Both graphics modes draw these same layers.
+ * light and dark themes. This is the flat Low Power room; Rich mode is in cat-3d.
  */
 
 export function HouseDefs() {
@@ -33,14 +33,6 @@ export function HouseDefs() {
         <stop offset=".45" stopColor="#ffb75e" stopOpacity=".35" />
         <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
       </radialGradient>
-      <linearGradient id="house-ray" x1="0" y1="0" x2=".7" y2="1">
-        <stop stopColor="var(--house-ray)" stopOpacity=".5" />
-        <stop offset="1" stopColor="var(--house-ray)" stopOpacity="0" />
-      </linearGradient>
-      <linearGradient id="house-rim">
-        <stop offset=".55" stopColor="#ffdf9e" stopOpacity="0" />
-        <stop offset="1" stopColor="#ffdf9e" />
-      </linearGradient>
     </defs>
   );
 }
@@ -110,16 +102,6 @@ export function BackLayer() {
       />
       <rect x="8" y="80" width="194" height="8" rx="4" fill="#3a1c1b" />
     </>
-  );
-}
-
-/** Light falling from the window. */
-export function GodRays() {
-  return (
-    <path
-      d="M60 104L100 104 250 400 130 400ZM116 104L136 104 340 400 276 400ZM150 104L174 104 430 400 376 400Z"
-      fill="url(#house-ray)"
-    />
   );
 }
 

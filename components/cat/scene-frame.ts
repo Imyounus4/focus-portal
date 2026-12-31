@@ -1,4 +1,3 @@
-/** Shared by both scenes, so the room doesn't move when switching modes. */
 export const SCENE_SVG = {
   viewBox: "-165 0 720 440",
   preserveAspectRatio: "xMidYMax slice",

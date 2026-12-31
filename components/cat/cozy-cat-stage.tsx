@@ -1,16 +1,20 @@
 "use client";
 
-import { AudioLines, CloudRain, type LucideIcon } from "lucide-react";
-import { lazy, Suspense } from "react";
+import { AudioLines, CloudRain, Move3d, type LucideIcon } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { useCatSounds } from "@/hooks/use-cat-sounds";
 import { useGraphicsMode } from "@/hooks/use-graphics-mode";
+import { useTiltPermission } from "@/hooks/use-tilt";
 import type { CatInputs } from "@/lib/cat-rig";
 import type { CatSound } from "@/lib/cat-sounds";
 import type { CatLook } from "@/lib/cats";
 import { StaticScene } from "./static-scene";
 
-// Only downloaded in Rich mode.
-const RichScene = lazy(() => import("./rich-scene"));
+// The 3D code is only downloaded in Rich mode, and never runs on the server.
+const RichScene = dynamic(() => import("@/components/cat-3d/rich-scene"), {
+  ssr: false,
+});
 
 /** Both scenes take exactly this, so neither can affect how the app behaves. */
 export type SceneProps = CatInputs & { look: CatLook };
@@ -44,6 +48,22 @@ function SoundButtons() {
   );
 }
 
+/** For iPhone and iPad, which ask before sharing tilt. */
+function TiltButton() {
+  const { needsAsking, ask } = useTiltPermission();
+  if (!needsAsking) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => void ask()}
+      className="glass absolute bottom-3 left-3 inline-flex min-h-11 touch-manipulation items-center gap-2 rounded-full px-4 text-sm font-bold"
+    >
+      <Move3d className="size-5" aria-hidden="true" />
+      Tilt
+    </button>
+  );
+}
+
 function Bubble({ speech, isSad }: { speech: string; isSad: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-col items-center">
@@ -72,7 +92,7 @@ type CozyCatStageProps = SceneProps & {
   className?: string;
 };
 
-/** The cat's house, drawn richly or simply depending on the graphics mode. */
+/** The cat's house, in 3D or flat depending on the graphics mode. */
 export function CozyCatStage({
   speech,
   hasSounds = false,
@@ -80,19 +100,17 @@ export function CozyCatStage({
   ...scene
 }: CozyCatStageProps) {
   const { mode } = useGraphicsMode();
-  const staticScene = <StaticScene {...scene} />;
+  const [is3DReady, setIs3DReady] = useState(false);
+  const isRich = mode === "rich";
 
   return (
     <div
       className={`relative isolate shrink-0 overflow-hidden rounded-[2rem] border border-line shadow-xl shadow-black/20 ${className}`}
     >
-      {mode === "rich" ? (
-        <Suspense fallback={staticScene}>
-          <RichScene {...scene} />
-        </Suspense>
-      ) : (
-        staticScene
-      )}
+      {isRich && <RichScene {...scene} onReadyChange={setIs3DReady} />}
+      {/* Covers for the 3D scene while it loads, or if it can't run here. */}
+      {!(isRich && is3DReady) && <StaticScene {...scene} />}
+      {isRich && is3DReady && hasSounds && <TiltButton />}
       {speech && <Bubble speech={speech} isSad={scene.mood === "sad"} />}
       {hasSounds && <SoundButtons />}
     </div>

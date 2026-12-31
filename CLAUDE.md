@@ -5,6 +5,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 
 ## Tech Stack
 - **Framework:** Next.js (App Router, TypeScript)
+- **3D cat:** `three`, `@react-three/fiber`, `@react-three/drei`
 - **Styling:** Tailwind CSS (mobile-first, clean dark/light UI, large tap targets for iOS/iPadOS)
 - **Database, Auth & Realtime:** Supabase (`@supabase/supabase-js` and `@supabase/ssr`)
 - **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite`
@@ -34,8 +35,10 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
 - The rules are pure functions in `lib/group-session.ts`, `lib/cat-mood.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
 - **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
-- Rich: `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the SVG parts (`data-bone`) without re-rendering. Keep particles within `MAX_PARTICLES`. Rich code is lazy-loaded.
-- Low power: CSS only. No animation frames, listeners, particles or `backdrop-filter`. Unmount heavy parts, don't hide them.
+- Rich is 3D (React Three Fiber, in `components/cat-3d/`), loaded with `ssr: false` and unmounted in Low Power. `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the named parts of `Mochi` in `useFrame` without re-rendering. The model is built from code in `clay.ts`; there are no model files. Keep particles within `MAX_PARTICLES`.
+- The flat `StaticScene` covers while 3D loads, and stays if WebGL is missing or lost.
+- The cat never leaves. Don't add a "ran away" mood: use `sad` with 💔.
+- Low power: CSS only. No WebGL, animation frames, listeners, particles or `backdrop-filter`. Unmount heavy parts, don't hide them.
 - `/cat-preview` (not linked, no sign-in) shows every mood in both modes with sample people.
 - Accessories unlock by best streak (`lib/cats.ts`). This is only checked in the browser.
 - Colours are tokens in `app/globals.css`, with day and night versions that follow the device. Use the `glass` utility or `card` for panels. Dialogs stay solid.
