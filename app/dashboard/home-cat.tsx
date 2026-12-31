@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { CatPicker } from "@/components/cat-picker";
 import { CozyCatStage } from "@/components/cat/cozy-cat-stage";
 import { DailyTarget } from "@/components/daily-target";
+import { useCatLook } from "@/hooks/use-cat-look";
 import { useDailyFocus } from "@/hooks/use-daily-focus";
 import { useNow } from "@/hooks/use-now";
 import { restingMood } from "@/lib/cat-mood";
 import { dailySpeech } from "@/lib/cat-speech";
 import type { CatLook } from "@/lib/cats";
-import { createClient } from "@/utils/supabase/client";
 import { bestStreak } from "@/utils/stats";
-import { CatPicker } from "./cat-picker";
 
 type HomeCatProps = {
   userId: string;
@@ -30,27 +30,12 @@ export function HomeCat({
 }: HomeCatProps) {
   const now = useNow();
   const daily = useDailyFocus(userId);
-  const [look, setLook] = useState(initialLook);
-  const [error, setError] = useState<string>();
+  const { look, error, changeLook } = useCatLook(userId, initialLook);
 
   const today = daily.today(now);
   const status = today?.otherStatus ?? "stopped";
   const hasReachedTarget =
     !!today?.targetMinutes && today.focusedMinutes >= today.targetMinutes;
-
-  async function changeLook(next: CatLook) {
-    const previous = look;
-    setLook(next);
-    setError(undefined);
-    const { error: saveError } = await createClient()
-      .from("cats")
-      .upsert({ user_id: userId, ...next });
-    if (!saveError) return;
-    console.error("Could not save cat:", saveError.message);
-    // Leaves a newer choice alone if they have already tapped another.
-    setLook((current) => (current === next ? previous : current));
-    setError("Couldn't save your cat. Please try again.");
-  }
 
   return (
     <>

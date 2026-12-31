@@ -23,6 +23,8 @@ npm run dev
   group sessions.
 - Then run `supabase/migrations/20261231040000_study_kits.sql`, which adds flashcards and quizzes to
   `recaps`, and the free daily quiz limit. Run it before deploying: saving a quiz needs it.
+- Then run `supabase/migrations/20261231050000_profile_page.sql`, which lets people change their own
+  name and adds goals. Run it before deploying: the profile page needs it.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.
 
