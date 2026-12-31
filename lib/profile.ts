@@ -1,6 +1,8 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
+export const MAX_NAME_LENGTH = 40;
+
 export function fallbackDisplayName(user: User): string {
   const name: unknown = user.user_metadata.display_name;
   if (typeof name === "string" && name.trim()) return name.trim();

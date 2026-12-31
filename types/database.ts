@@ -67,6 +67,14 @@ export type Cat = {
 
 export type DailyTarget = { user_id: string; minutes: number };
 
+/** `target_date` is YYYY-MM-DD. */
+export type Goal = {
+  user_id: string;
+  title: string;
+  target_date: string;
+  started_at: string;
+};
+
 export type GroupMode = "together" | "solo";
 
 export type GroupSession = {
@@ -98,6 +106,7 @@ export type Database = {
       room_members: Table<RoomMember, "room_id" | "user_id">;
       cats: Table<Cat, "user_id">;
       daily_targets: Table<DailyTarget, "user_id" | "minutes">;
+      goals: Table<Goal, "user_id" | "title" | "target_date">;
       group_sessions: Table<GroupSession, keyof GroupSession>;
       group_participants: Table<GroupParticipant, keyof GroupParticipant>;
       sessions: Table<FocusSession, "room_id" | "user_id">;

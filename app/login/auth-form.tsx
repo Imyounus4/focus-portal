@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { TextField } from "@/components/text-field";
 import type { FormState } from "@/lib/form-state";
+import { MAX_NAME_LENGTH } from "@/lib/profile";
 import { signIn, signUp } from "./actions";
 
 export type AuthMode = "signin" | "signup";
@@ -26,7 +27,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
           name="display_name"
           label="Display name"
           autoComplete="nickname"
-          maxLength={40}
+          maxLength={MAX_NAME_LENGTH}
           required
         />
       )}

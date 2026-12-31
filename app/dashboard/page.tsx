@@ -1,4 +1,6 @@
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SettingsButton } from "@/components/settings-button";
 import { SubmitButton } from "@/components/submit-button";
@@ -53,8 +55,14 @@ export default async function DashboardPage() {
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-5 pt-6 pb-12">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-muted">Signed in as</p>
           <h1 className="truncate text-2xl font-bold">{displayName}</h1>
+          <Link
+            href="/profile"
+            className="inline-flex min-h-11 items-center gap-1 font-medium text-muted hover:text-foreground"
+          >
+            Your profile
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
         <div className="flex shrink-0 gap-2">
           <SettingsButton />

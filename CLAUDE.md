@@ -27,6 +27,7 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `study_kit` (jsonb, null for plain recaps), `used_own_key` (boolean), `created_at` (timestamptz). `ai_summary` is only on older recaps. Always read `study_kit` through `parseStudyKit()`. `quizzes_left_today()` counts free quizzes (5 a day, null for Pro), leaving out those made with a user's own key.
 - `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
 - `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
+- `goals`: `user_id` (uuid, PK), `title`, `target_date` (date), `started_at`. One per person, and only its owner can read it. On `profiles`, users can update only `display_name` and `avatar_url`, never `is_pro`.
 - `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.
 - `group_participants`: PK (`room_id`, `user_id`), `session_id`, `base_seconds`, `break_seconds`, `paused_at`, `outcome` (`active`|`done`|`left`|`removed`), `updated_at`. Rows whose `session_id` isn't the current one are old. Both group tables are read-only to users: changes go through `start_group_session`, `join_group_session`, `leave_group_session` and `end_group_session`, and a trigger on `sessions` tracks breaks and early finishes.
 
