@@ -24,6 +24,18 @@ A mobile-first multiplayer focus/study accountability web app (PWA). Users join 
 - `room_members`: `room_id` (uuid), `user_id` (uuid), `joined_at` (timestamptz), PK (`room_id`, `user_id`). Rooms are private: RLS on `rooms`, `sessions` and `recaps` requires membership, and users join only through the `join_room(code)` function. Membership and code changes also go through functions: `leave_room`, `remove_room_member` (also changes the code) and `change_invite_code`. `rooms.created_by` is the current owner and passes to the longest-standing member when the owner leaves.
 - `sessions`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `status` (`running`|`paused`|`stopped`), `started_at` (timestamptz), `accumulated_seconds` (int), `updated_at` (timestamptz, set by a database trigger). Unique on (`room_id`, `user_id`).
 - `recaps`: `id` (uuid, PK), `room_id` (uuid), `user_id` (uuid), `duration_minutes` (int), `raw_note` (text), `ai_summary` (text), `focus_tag` (text), `created_at` (timestamptz)
+- `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
+- `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
+- `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.
+- `group_participants`: PK (`room_id`, `user_id`), `session_id`, `base_seconds`, `break_seconds`, `paused_at`, `outcome` (`active`|`done`|`left`|`removed`), `updated_at`. Rows whose `session_id` isn't the current one are old. Both group tables are read-only to users: changes go through `start_group_session`, `join_group_session`, `leave_group_session` and `end_group_session`, and a trigger on `sessions` tracks breaks and early finishes.
+
+## Cat House
+- The cat never runs away. When someone finishes early or goes over their break, it looks sad with 💔 in its thought cloud. It cheers up when they join again, or reach the goal.
+- `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
+- The rules are pure functions in `lib/group-session.ts`, `lib/cat-pose.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
+- Accessories unlock by best streak (`lib/cats.ts`). This is only checked in the browser.
+- Colours are tokens in `app/globals.css`, with day and night versions that follow the device. Use the `glass` utility or `card` for panels. Dialogs stay solid.
+- Sounds are generated in the browser (`lib/cat-sounds.ts`) and must start from a tap.
 
 ## Environment Variables Required
 - `NEXT_PUBLIC_SUPABASE_URL`

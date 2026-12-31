@@ -16,7 +16,7 @@ export type LeaderboardEntry = {
 };
 
 /** YYYY-MM-DD in the local time zone of wherever this runs. */
-function localDay(date: Date): string {
+export function localDay(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
@@ -35,7 +35,9 @@ export function calculateStreak(
   recapDates: string[],
   now: Date = new Date(),
 ): number {
-  const activeDays = new Set(recapDates.map((date) => localDay(new Date(date))));
+  const activeDays = new Set(
+    recapDates.map((date) => localDay(new Date(date))),
+  );
   const endsToday = activeDays.has(localDay(now));
   const offset = endsToday ? 0 : 1;
 
@@ -44,6 +46,31 @@ export function calculateStreak(
     streak += 1;
   }
   return streak;
+}
+
+/** The longest run of consecutive days with a recap. */
+export function bestStreak(recapDates: string[]): number {
+  const activeDays = new Set(
+    recapDates.map((date) => localDay(new Date(date))),
+  );
+  let best = 0;
+  for (const recapDate of recapDates) {
+    const date = new Date(recapDate);
+    // Only count forwards from the first day of a run.
+    if (activeDays.has(localDay(daysBefore(date, 1)))) continue;
+    let length = 1;
+    while (activeDays.has(localDay(daysBefore(date, -length)))) length += 1;
+    best = Math.max(best, length);
+  }
+  return best;
+}
+
+/** Minutes from recaps saved since local midnight. */
+export function minutesToday(recaps: RecapStat[], now: Date): number {
+  const today = localDay(now);
+  return recaps
+    .filter((recap) => localDay(new Date(recap.created_at)) === today)
+    .reduce((total, recap) => total + recap.duration_minutes, 0);
 }
 
 function isThisWeek(recap: RecapStat, now: Date): boolean {

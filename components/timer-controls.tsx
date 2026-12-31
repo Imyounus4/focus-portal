@@ -28,7 +28,7 @@ export function TimerControls({
     // Not sticky on short screens, where it would cover most of the page.
     <section
       aria-label="Your timer"
-      className={`${card} z-10 flex flex-col gap-4 shadow-lg shadow-background [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-[calc(env(safe-area-inset-top)+0.5rem)]`}
+      className={`${card} z-10 flex flex-col gap-4 [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-[calc(env(safe-area-inset-top)+0.5rem)]`}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Your timer</h2>
@@ -37,7 +37,7 @@ export function TimerControls({
       <p
         role="timer"
         aria-label="Your time"
-        className="text-center font-mono text-6xl font-bold tabular-nums sm:text-7xl"
+        className="text-center text-6xl font-extrabold tabular-nums sm:text-7xl"
       >
         {time}
       </p>

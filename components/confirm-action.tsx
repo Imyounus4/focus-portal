@@ -50,7 +50,7 @@ export function ConfirmAction({
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl border border-line bg-surface p-5 text-foreground backdrop:bg-black/70"
+        className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-3xl border border-line p-5 text-foreground backdrop:bg-black/70"
       >
         <form action={formAction} className="flex flex-col gap-4">
           <h2 id={titleId} className="text-lg font-semibold wrap-anywhere">

@@ -36,7 +36,7 @@ export function RoomTabs({ active, onChange, panels }: RoomTabsProps) {
         role="tablist"
         aria-label="Room sections"
         onKeyDown={handleKeyDown}
-        className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1"
+        className="grid grid-cols-3 gap-1 glass rounded-full p-1"
       >
         {TABS.map(({ id, label }) => (
           <button
@@ -48,7 +48,7 @@ export function RoomTabs({ active, onChange, panels }: RoomTabsProps) {
             aria-controls={`panel-${id}`}
             tabIndex={active === id ? 0 : -1}
             onClick={() => onChange(id)}
-            className="min-h-12 touch-manipulation rounded-xl px-1 text-sm font-semibold text-muted transition-colors hover:text-foreground aria-selected:bg-line aria-selected:text-foreground sm:text-base"
+            className="min-h-12 touch-manipulation rounded-full px-1 text-sm font-semibold text-muted transition-colors hover:text-foreground aria-selected:bg-line aria-selected:text-foreground sm:text-base"
           >
             {label}
           </button>

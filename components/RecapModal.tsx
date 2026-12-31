@@ -89,7 +89,7 @@ export function RecapModal({
       // Escape would otherwise hide a save that is still running.
       onCancel={(event) => isSaving && event.preventDefault()}
       onClose={onClose}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2.5rem)] max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-foreground backdrop:bg-black/70"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2.5rem)] max-w-lg overflow-y-auto rounded-3xl border border-line p-5 text-foreground backdrop:bg-black/70"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
@@ -130,7 +130,7 @@ export function RecapModal({
             maxLength={MAX_NOTE_LENGTH}
             aria-describedby="recap-note-hint"
             placeholder="Dump messy notes of what you finished (e.g., read ch 3, kinda stuck on sql joins, finished flashcards)..."
-            className="w-full resize-none rounded-xl border border-line bg-background px-4 py-3 text-base placeholder:text-muted"
+            className="w-full resize-none rounded-2xl border border-line bg-background/70 px-4 py-3 text-base placeholder:text-muted"
           />
           <p id="recap-note-hint" className="text-sm text-muted">
             Everyone in this room can see your recap and your note.

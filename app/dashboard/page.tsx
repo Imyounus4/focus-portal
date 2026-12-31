@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "@/components/submit-button";
 import { fallbackDisplayName } from "@/lib/profile";
+import { defaultCat, loadCats } from "@/lib/cats";
 import { loadRecapHistory } from "@/lib/recap-history";
 import { createClient } from "@/utils/supabase/server";
 import { signOut } from "./actions";
 import { CreateRoomForm } from "./create-room-form";
+import { HomeCat } from "./home-cat";
 import { JoinRoomForm } from "./join-room-form";
 import { PersonalStats } from "./personal-stats";
 import { RoomList } from "./room-list";
@@ -21,7 +23,7 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [profile, rooms, history, sessionCount] = await Promise.all([
+  const [profile, rooms, history, sessionCount, cats] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name")
@@ -37,6 +39,7 @@ export default async function DashboardPage() {
       .from("recaps")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id),
+    loadCats(supabase, [user.id]),
   ]);
   if (profile.error) {
     console.error("Could not load profile:", profile.error.message);
@@ -57,25 +60,31 @@ export default async function DashboardPage() {
         </form>
       </header>
 
-      <PersonalStats
-        recaps={
-          history?.map(({ created_at, duration_minutes }) => ({
-            created_at,
-            duration_minutes,
-          })) ?? null
-        }
-        totalSessions={sessionCount.count}
-      />
+      <HomeCat
+        userId={user.id}
+        initialLook={cats[user.id] ?? defaultCat(user.id)}
+        recapDates={history?.map((recap) => recap.created_at) ?? []}
+      >
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">Your Rooms</h2>
+          <RoomList rooms={rooms.data} />
+        </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <CreateRoomForm />
-        <JoinRoomForm />
-      </div>
+        <PersonalStats
+          recaps={
+            history?.map(({ created_at, duration_minutes }) => ({
+              created_at,
+              duration_minutes,
+            })) ?? null
+          }
+          totalSessions={sessionCount.count}
+        />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">Your Rooms</h2>
-        <RoomList rooms={rooms.data} />
-      </section>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CreateRoomForm />
+          <JoinRoomForm />
+        </div>
+      </HomeCat>
     </main>
   );
 }

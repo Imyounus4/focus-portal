@@ -6,6 +6,7 @@ import { RecapFeed } from "@/components/RecapFeed";
 import { RoomLeaderboard } from "@/components/RoomLeaderboard";
 import { RoomTimers } from "@/components/RoomTimers";
 import { ConfirmAction } from "@/components/confirm-action";
+import { loadCats } from "@/lib/cats";
 import { loadRoomMembers } from "@/lib/room-members";
 import { isUuid } from "@/lib/uuid";
 import { createClient } from "@/utils/supabase/server";
@@ -34,6 +35,10 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
   if (!room) notFound();
 
   const members = await loadRoomMembers(supabase, room.id);
+  const cats = await loadCats(
+    supabase,
+    members?.map((member) => member.id) ?? [],
+  );
   const isOwner = room.created_by === user.id;
 
   return (
@@ -67,7 +72,9 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
       <RoomTimers
         roomId={room.id}
         currentUserId={user.id}
+        isOwner={isOwner}
         members={members ?? []}
+        cats={cats}
         leaderboard={
           <RoomLeaderboard roomId={room.id} currentUserId={user.id} />
         }

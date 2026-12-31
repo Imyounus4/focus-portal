@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { CatFigure } from "@/components/cat/cat-body";
 import type { Room } from "@/types/database";
 
 type RoomListProps = { rooms: Pick<Room, "id" | "name">[] | null };
@@ -14,14 +15,21 @@ export function RoomList({ rooms }: RoomListProps) {
   }
   if (rooms.length === 0) {
     return (
-      <p className="text-muted">
-        No rooms yet. Create one above and share its code with a friend.
-      </p>
+      <div className="glass flex flex-col items-center gap-3 rounded-3xl p-5 text-center">
+        <CatFigure
+          look={{ coat: "calico", accessory: "none" }}
+          pose="play"
+          className="h-32"
+        />
+        <p className="text-muted">
+          No rooms yet. Create one below and share its code with a friend.
+        </p>
+      </div>
     );
   }
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+    <ul className="divide-y divide-line glass overflow-hidden rounded-3xl">
       {rooms.map((room) => (
         <li key={room.id}>
           <Link
