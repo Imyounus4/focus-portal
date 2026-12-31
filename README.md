@@ -30,7 +30,8 @@ npm run dev
 - Then run `supabase/migrations/20261231070000_solo_sessions.sql`, which lets people save solo sessions
   without a room. Run it before deploying: saving a solo session needs it.
 - If `20261231020000_pro_plan.sql` was ever run, also run
-  `supabase/migrations/20261231080000_remove_recap_limit.sql`, which removes its limit on saved sessions.
+  `supabase/migrations/20261231080000_remove_recap_limit.sql` and
+  `supabase/migrations/20261231100000_remove_room_limit.sql`, which remove its limits on saved sessions and rooms.
 - Then run `supabase/migrations/20261231090000_delete_recaps.sql`, which lets people delete their own
   study logs. Run it before deploying: the Delete button needs it.
 - Under **Authentication → URL Configuration**, set the Site URL and add

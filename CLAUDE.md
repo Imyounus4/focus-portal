@@ -87,9 +87,11 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
   1. Merge `main` into it. Conflicts: `CLAUDE.md`, `README.md`, `app/dashboard/page.tsx`, `app/layout.tsx`, `components/RecapModal.tsx`, `components/RoomTimers.tsx`, `components/peer-card.tsx`, `types/database.ts`, and `app/api/recap/route.ts`, which `main` deleted and should stay deleted.
   2. Fix its daily limit. The `enforce_recap_limit` trigger counts every recap, so it would block people using their own key and people saving without a quiz. Only quizzes on the app's key should count, as `quizzes_left_today()` does. Drop `recaps_left_today()`. Take both out of `20261231020000_pro_plan.sql`, or running it again brings the limit back.
   3. Remove its `grant insert` and `grant update` on `profiles` in `20261231020000_pro_plan.sql`. They would let people change their locked name.
-  4. Show its upgrade option when the API returns `byok_or_upgrade_required`.
+  4. Bring back its room limit only when the plan launches, and show a clear message when someone reaches it.
+  5. Show its upgrade option when the API returns `byok_or_upgrade_required`.
 - PR #9 (profile page with goal and cat) is merged.
 - PR #10 (names pop-up, solo timer, "From Friends") is merged.
 - PR #11 (saving without a quiz always offered, clearer save errors) is merged.
-- **Solo saves failed on the live site with code P0001.** The only rule here that raises it on a save is PR #6's `enforce_recap_limit` trigger (5 saved sessions a day), so `20261231020000_pro_plan.sql` was most likely run there early. `20261231080000_remove_recap_limit.sql` removes it. Its `enforce_room_limit` (one room per free account) is probably live too: ask the owner whether to keep it.
+- **`20261231020000_pro_plan.sql` was run early on the live database.** Its trigger limiting saved sessions caused solo saves to fail with code P0001. `20261231080000_remove_recap_limit.sql` removed it, and the owner confirmed saving works. `20261231100000_remove_room_limit.sql` removes its limit of one room per free account: the owner wants no room limit until the Pro plan launches.
+- Deleting study logs (`20261231090000_delete_recaps.sql`) is on `claude/cool-cori-k5l1nb` with both of those files.
 - Strict Focus Mode is set aside. It doesn't exist yet. Ask the owner what it should do before building it.
