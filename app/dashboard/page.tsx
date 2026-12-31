@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { NamesGate } from "@/components/names/names-gate";
 import { SettingsButton } from "@/components/settings-button";
 import { SubmitButton } from "@/components/submit-button";
 import { fallbackDisplayName } from "@/lib/profile";
@@ -97,6 +98,7 @@ export default async function DashboardPage() {
           <JoinRoomForm />
         </div>
       </HomeCat>
+      <NamesGate userId={user.id} />
     </main>
   );
 }

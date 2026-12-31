@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { isCalendarDate, MAX_GOAL_LENGTH } from "@/lib/goal";
-import { ensureProfile, MAX_NAME_LENGTH } from "@/lib/profile";
 import { createClient } from "@/utils/supabase/server";
 
 async function requireUser() {
@@ -14,34 +13,6 @@ async function requireUser() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/profile");
   return { supabase, user };
-}
-
-export async function saveName(
-  _state: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const name = String(formData.get("display_name") ?? "").trim();
-  if (!name) return { error: "Enter a name." };
-  if (name.length > MAX_NAME_LENGTH) {
-    return { error: `Keep your name to ${MAX_NAME_LENGTH} characters.` };
-  }
-
-  const { supabase, user } = await requireUser();
-  await ensureProfile(supabase, user);
-  // Reading the row back catches an update that matched nothing.
-  const { error } = await supabase
-    .from("profiles")
-    .update({ display_name: name })
-    .eq("id", user.id)
-    .select("id")
-    .single();
-  if (error) {
-    console.error("Could not save name:", error.message);
-    return { error: "Couldn't save your name. Please try again." };
-  }
-  // The name also shows on the dashboard and in rooms.
-  revalidatePath("/", "layout");
-  return { notice: "Name saved." };
 }
 
 export async function saveGoal(

@@ -37,8 +37,6 @@ export async function signUp(
   formData: FormData,
 ): Promise<FormState> {
   const { email, password } = readCredentials(formData);
-  const displayName = String(formData.get("display_name") ?? "").trim();
-  if (!displayName) return { error: "Enter a display name." };
   if (!email || !password) return { error: "Enter your email and password." };
 
   const next = safePath(formData.get("next"));
@@ -48,7 +46,6 @@ export async function signUp(
     email,
     password,
     options: {
-      data: { display_name: displayName },
       emailRedirectTo: origin
         ? `${origin}/auth/callback?next=${encodeURIComponent(next)}`
         : undefined,

@@ -1,7 +1,10 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
+/** For the preferred name, which is saved as the display name. */
 export const MAX_NAME_LENGTH = 40;
+/** For the first and last names. */
+export const MAX_LEGAL_NAME_LENGTH = 50;
 
 export function fallbackDisplayName(user: User): string {
   const name: unknown = user.user_metadata.display_name;
@@ -17,9 +20,10 @@ export async function ensureProfile(
   const { error } = await supabase
     .from("profiles")
     .upsert(
-      { id: user.id, display_name: fallbackDisplayName(user) },
+      // The name is added by set_my_names, once they have chosen one.
+      { id: user.id },
       { onConflict: "id", ignoreDuplicates: true },
     );
-  // Not fatal: pages fall back to the name in the user's auth metadata.
+  // Not fatal: set_my_names also creates the profile.
   if (error) console.error("Could not create profile:", error.message);
 }

@@ -67,6 +67,14 @@ export type Cat = {
 
 export type DailyTarget = { user_id: string; minutes: number };
 
+/** Set once, through set_my_names. Only their owner can read them. */
+export type MemberNames = {
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  preferred_name: string;
+};
+
 /** `target_date` is YYYY-MM-DD. */
 export type Goal = {
   user_id: string;
@@ -106,6 +114,7 @@ export type Database = {
       room_members: Table<RoomMember, "room_id" | "user_id">;
       cats: Table<Cat, "user_id">;
       daily_targets: Table<DailyTarget, "user_id" | "minutes">;
+      member_names: Table<MemberNames, keyof MemberNames>;
       goals: Table<Goal, "user_id" | "title" | "target_date">;
       group_sessions: Table<GroupSession, keyof GroupSession>;
       group_participants: Table<GroupParticipant, keyof GroupParticipant>;
@@ -118,6 +127,10 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       join_room: { Args: { code: string }; Returns: string | null };
+      set_my_names: {
+        Args: { first_name: string; last_name: string; preferred_name: string };
+        Returns: "saved" | "taken" | "already_set";
+      };
       quizzes_left_today: {
         Args: Record<never, never>;
         Returns: number | null;

@@ -2,13 +2,15 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { NamesGate } from "@/components/names/names-gate";
 import { card } from "@/components/styles";
 import { defaultCat, loadCats } from "@/lib/cats";
+import { loadMemberNames } from "@/lib/member-names";
 import { fallbackDisplayName } from "@/lib/profile";
 import { loadRecapHistory } from "@/lib/recap-history";
 import { createClient } from "@/utils/supabase/server";
 import { GoalCard } from "./goal-card";
-import { NameForm } from "./name-form";
+import { NamesCard } from "./names-card";
 import { ProfileCat } from "./profile-cat";
 
 export const metadata: Metadata = { title: "Your Profile" };
@@ -20,7 +22,7 @@ export default async function ProfilePage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/profile");
 
-  const [profile, goal, cats, history] = await Promise.all([
+  const [profile, goal, cats, history, names] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name")
@@ -33,6 +35,7 @@ export default async function ProfilePage() {
       .maybeSingle(),
     loadCats(supabase, [user.id]),
     loadRecapHistory(supabase, "user_id", user.id),
+    loadMemberNames(user.id),
   ]);
   if (profile.error) {
     console.error("Could not load profile:", profile.error.message);
@@ -57,7 +60,13 @@ export default async function ProfilePage() {
         initialLook={cats[user.id] ?? defaultCat(user.id)}
         recapDates={history?.map((recap) => recap.created_at) ?? []}
       >
-        <NameForm name={name} />
+        {names === "error" ? (
+          <p role="alert" className={`${card} text-danger`}>
+            Couldn&apos;t load your names. Refresh to try again.
+          </p>
+        ) : (
+          names && <NamesCard names={names} />
+        )}
         {/* An empty form here could overwrite a goal that failed to load. */}
         {goal.error ? (
           <p role="alert" className={`${card} text-danger`}>
@@ -67,6 +76,7 @@ export default async function ProfilePage() {
           <GoalCard goal={goal.data} />
         )}
       </ProfileCat>
+      <NamesGate userId={user.id} />
     </main>
   );
 }

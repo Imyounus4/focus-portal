@@ -6,6 +6,7 @@ import { RecapFeed } from "@/components/RecapFeed";
 import { RoomLeaderboard } from "@/components/RoomLeaderboard";
 import { RoomTimers } from "@/components/RoomTimers";
 import { ConfirmAction } from "@/components/confirm-action";
+import { NamesGate } from "@/components/names/names-gate";
 import { loadCats } from "@/lib/cats";
 import { loadRoomMembers } from "@/lib/room-members";
 import { isUuid } from "@/lib/uuid";
@@ -100,6 +101,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
         confirmVariant="danger"
         action={leaveRoom.bind(null, room.id)}
       />
+      <NamesGate userId={user.id} />
     </main>
   );
 }
