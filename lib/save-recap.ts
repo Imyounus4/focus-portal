@@ -3,7 +3,14 @@ import { GEMINI_KEY_HEADER } from "./gemini-key";
 import type { QuizRequest, QuizResponse } from "./recap";
 import { parseStudyKit, type StudyKit } from "./study-kit";
 
-const FAILED = "Couldn't save your recap. Check your connection and try again.";
+const OFFLINE =
+  "Couldn't reach the server. Your time is kept. Check your connection and try again.";
+const SIGNED_OUT =
+  "Your sign-in has expired. Your time is kept. Sign in again, then save.";
+
+/** Includes a code, so a problem can be traced from a screenshot. */
+const failed = (code: string | number) =>
+  `Couldn't save your session. Your time is kept. (Code ${code})`;
 
 type QuizResult =
   /** A message or code. */
@@ -15,8 +22,9 @@ export async function saveWithQuiz(
   body: QuizRequest,
   geminiKey: string | null,
 ): Promise<QuizResult> {
+  let response: Response;
   try {
-    const response = await fetch("/api/quiz", {
+    response = await fetch("/api/quiz", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -24,16 +32,19 @@ export async function saveWithQuiz(
       },
       body: JSON.stringify(body),
     });
-    const result = (await response.json()) as QuizResponse;
-    if (!response.ok) {
-      return { error: "error" in result ? result.error : FAILED };
-    }
-    if (!("isGuest" in result)) return { error: null, guestKit: null };
-    const guestKit = parseStudyKit(result.study_kit);
-    return guestKit ? { error: null, guestKit } : { error: FAILED };
   } catch {
-    return { error: FAILED };
+    return { error: OFFLINE };
   }
+
+  // A crash or timeout on the server sends back a page instead of JSON.
+  const result = (await response.json().catch(() => null)) as
+    | QuizResponse
+    | null;
+  if (result && "error" in result) return { error: result.error };
+  if (!response.ok || !result) return { error: failed(response.status) };
+  if (!("isGuest" in result)) return { error: null, guestKit: null };
+  const guestKit = parseStudyKit(result.study_kit);
+  return guestKit ? { error: null, guestKit } : { error: failed("quiz") };
 }
 
 /** Keeps the session and its note when the AI can't help. */
@@ -44,8 +55,8 @@ export async function saveWithoutQuiz({
 }: QuizRequest): Promise<string | null> {
   const supabase = createClient();
   const { data } = await supabase.auth.getSession();
-  if (!data.session) return "Sign in to save a recap.";
-  const { error } = await supabase.from("recaps").insert({
+  if (!data.session) return SIGNED_OUT;
+  const { error, status } = await supabase.from("recaps").insert({
     room_id: roomId,
     user_id: data.session.user.id,
     duration_minutes: durationMinutes,
@@ -53,5 +64,8 @@ export async function saveWithoutQuiz({
   });
   if (!error) return null;
   console.error("Could not save recap:", error.message);
-  return FAILED;
+  // Supabase reports a request that never arrived as status 0.
+  if (status === 0) return OFFLINE;
+  if (status === 401) return SIGNED_OUT;
+  return failed(error.code || status);
 }

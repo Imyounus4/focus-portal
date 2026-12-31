@@ -66,7 +66,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 
 ## Study Kits
 - `RecapModal` sends a note, a photo, or both to `/api/quiz`. `lib/compress-image.ts` shrinks photos in the browser first (1200px wide, JPEG 0.7). Photos are never saved.
-- "Save Without a Quiz" inserts a plain recap directly, so a session is never lost when the AI fails or the limit is reached.
+- "Save Without a Quiz" always shows for signed-in people. It inserts a plain recap directly, so a session is never lost when the AI fails or the limit is reached.
 - Without a key and over the limit, the API returns 403 `byok_or_upgrade_required`.
 - `FREE_DAILY_QUIZZES` in `lib/recap.ts` must match `quizzes_left_today()` in the database.
 
@@ -89,5 +89,6 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
   3. Remove its `grant insert` and `grant update` on `profiles` in `20261231020000_pro_plan.sql`. They would let people change their locked name.
   4. Show its upgrade option when the API returns `byok_or_upgrade_required`.
 - PR #9 (profile page with goal and cat) is merged.
-- The names pop-up (`20261231060000_member_names.sql`), and the solo timer and "From Friends" switch (`20261231070000_solo_sessions.sql`), are in one pull request from `claude/cool-cori-k5l1nb`.
+- PR #10 (names pop-up, solo timer, "From Friends") is merged.
+- **Open problem:** on the live site, "Save Without a Quiz" fails for solo sessions, although the same insert works when tested in the SQL Editor as the last person who signed in. The app now shows a code with the error: use it to find the cause.
 - Strict Focus Mode is set aside. It doesn't exist yet. Ask the owner what it should do before building it.

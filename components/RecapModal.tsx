@@ -219,8 +219,8 @@ export function RecapModal({
                     ? "Generate Quiz"
                     : "Generate Quiz & Save"}
               </button>
-              {/* A solo session can be logged without writing anything. */}
-              {!isGuest && (error || !roomId) && (
+              {/* A session can be logged without writing anything. */}
+              {!isGuest && (
                 <button
                   type="button"
                   disabled={isSaving}
