@@ -156,7 +156,7 @@ export async function POST(request: Request) {
     .single();
   if (error) {
     console.error("Could not save recap:", error.message);
-    return fail(500, SAVE_FAILED);
+    return fail(500, `${SAVE_FAILED} (Code ${error.code})`);
   }
 
   return NextResponse.json<QuizResponse>(data, { status: 201 });
