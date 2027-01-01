@@ -88,7 +88,21 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - An unexplained refusal on the live site can come from SQL that was run early. Ask for the error code, and list the triggers on the table before guessing.
 - Not yet confirmed on a real iPhone or iPad: sounds, the chime, and the screen staying awake.
 
-## Status (31 December 2026)
+## Plan
+The owner approved all nine on 1 January 2027, in this order. Tick each one off here as it is built.
+- [ ] 1. Finish pop-up: note, Save and Save & Make a Quiz. Everything else goes under "More".
+- [ ] 2. Optional "What are you working on?" before a solo session, which fills in the note.
+- [ ] 3. Shorter Groups page: rooms first, one card for today and stats, one "Add a Room" button. The cat's wardrobe is only on the profile.
+- [ ] 4. Study logs move from the home page to the Study page.
+- [ ] 5. Breaks after a solo countdown, then the next round.
+- [ ] 6. Number of cards ready on the Study tab.
+- [ ] 7. This week: seven bars and the top topics, on the Study page.
+- [ ] 8. Daily phone reminder when cards are ready.
+- [ ] 9. Solo timer that opens without internet.
+
+Left out on purpose: chat, more badges, more themes, a to-do list, past papers and made-up user numbers.
+
+## Status (1 January 2027)
 - PR #7 (cat house, group sessions, graphics modes, 3D Mochi, photo quizzes) is merged and live.
 - **On hold: PR #6 (Pro plan, Razorpay payments).** The owner confirmed this again on 31 December. **It is open on `claude/magical-fermat-j8yodr`. Don't merge it or run `20261231020000_pro_plan.sql` yet.** The owner has a problem on their side with it, so wait until they say it's sorted. Then:
   1. Merge `main` into it. Conflicts: `CLAUDE.md`, `README.md`, `app/api/recap/route.ts`, `app/dashboard/page.tsx`, `app/layout.tsx`, `app/page.tsx`, `components/RecapModal.tsx`, `components/RoomTimers.tsx`, `components/peer-card.tsx`, `middleware.ts`, `types/database.ts`, `utils/supabase/middleware.ts`. `main` deleted `app/api/recap/route.ts`, and it should stay deleted.
@@ -98,7 +112,6 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
   5. Show its upgrade option when the API returns `byok_or_upgrade_required`.
 - PRs #9 to #12 are merged and live: profile page with goal and cat, names pop-up, solo timer, "From Friends", clearer save errors, and deleting study logs. The owner confirmed on the live site that saving, deleting and creating a second room work.
 - **`20261231020000_pro_plan.sql` was run early on the live database.** Its limits blocked solo saves (code P0001) and second rooms. `20261231080000_remove_recap_limit.sql` and `20261231100000_remove_room_limit.sql` removed them. The owner wants no room limit until the Pro plan launches.
-- PR #14 (focus view, cat in the ring, chime) is merged. The bottom menu, Study page and `/welcome` come after it and need `20270101000000_card_reviews.sql` run first.
-- The Sage colours, Soft cat and new app icon are in the same pull request, #15.
+- PRs #14 and #15 are merged and live: focus view, chime, bottom menu, Study page, `/welcome`, Sage colours, Soft cat and the new app icon. The owner has run `20270101000000_card_reviews.sql`.
 - Not yet confirmed live: a deleted group log disappearing from a roommate's screen without a refresh.
 - **On hold: Strict Focus Mode.** It doesn't exist yet. Ask the owner what it should do before building it.
