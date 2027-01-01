@@ -6,13 +6,12 @@ import { useGeminiKey } from "@/hooks/use-gemini-key";
 import type { FormState } from "@/lib/form-state";
 import { looksLikeGeminiKey } from "@/lib/gemini-key";
 import { FormMessage } from "./form-message";
-import { GraphicsModeToggle } from "./graphics-mode";
 import { primaryButton, secondaryButton } from "./styles";
 import { TextField } from "./text-field";
 
 type SettingsModalProps = { isOpen: boolean; onClose: () => void };
 
-/** The graphics mode and their own Gemini key. Both stay in this browser. */
+/** Where people can add their own Gemini key. It stays in this browser. */
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { key, saveKey } = useGeminiKey();
@@ -70,9 +69,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <X className="size-6" aria-hidden="true" />
           </button>
         </div>
-
-        <GraphicsModeToggle />
-        <hr className="border-line" />
 
         <TextField
           name="gemini_key"

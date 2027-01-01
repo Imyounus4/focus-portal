@@ -24,7 +24,7 @@ export function GoalCard({ goal }: { goal: GoalDetails | null }) {
   const times = goal && now ? goalTimes(goal, now) : null;
 
   return (
-    <section className={`${card} flex flex-col gap-4`}>
+    <section id="goal" className={`${card} flex scroll-mt-6 flex-col gap-4`}>
       <h2 className="flex items-center gap-2 text-lg font-semibold">
         <GoalIcon className="size-5 text-accent" aria-hidden="true" />
         Your goal

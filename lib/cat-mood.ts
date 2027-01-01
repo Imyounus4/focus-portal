@@ -3,7 +3,7 @@ import { personNumber } from "./cats";
 import type { GroupMood, ParticipantState } from "./group-session";
 
 /**
- * How a cat can look. Nothing here depends on the graphics mode.
+ * How a cat can look.
  * The cat never leaves: when someone finishes early it is "sad", with 💔.
  */
 export type CatMood =

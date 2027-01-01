@@ -17,7 +17,7 @@ import { MyRecaps } from "./my-recaps";
 import { RecapModal } from "./RecapModal";
 import { SoloLength } from "./solo-length";
 import { card, primaryButton, secondaryButton } from "./styles";
-import { TopNav } from "./top-nav";
+import { MainNav } from "./main-nav";
 
 const SPEECH = {
   stopped: "Ready when you are.",
@@ -73,8 +73,8 @@ export function SoloTimer({ user, children }: SoloTimerProps) {
   return (
     <>
       {/* Focus view: while the timer runs, everything else is hidden. */}
-      <div hidden={isRunning}>
-        <TopNav />
+      <div className={isRunning ? "hidden" : "contents"}>
+        <MainNav />
       </div>
 
       <section
@@ -93,10 +93,7 @@ export function SoloTimer({ user, children }: SoloTimerProps) {
         <CatRing
           look={user?.look ?? ROOM_CAT}
           mood={isDone ? "happy" : restingMood(status, user?.id ?? "", now)}
-          isTimerRunning={isRunning}
-          energyLevel={progress}
           progress={progress}
-          isFocusing={isRunning}
         />
 
         <div className="flex flex-col items-center gap-2 text-center">

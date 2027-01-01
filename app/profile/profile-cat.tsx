@@ -34,7 +34,7 @@ export function ProfileCat({
   return (
     <>
       <header className="flex flex-col items-center gap-3 text-center">
-        <div className="glass flex size-36 items-center justify-center rounded-full">
+        <div className="panel flex size-36 items-center justify-center rounded-full">
           <CatFigure look={look} mood="awake" className="h-24" />
         </div>
         <h1 className="max-w-full text-3xl font-bold wrap-anywhere">{name}</h1>

@@ -46,12 +46,6 @@ export function HomeCat({
             ? "happy"
             : restingMood(status, userId, now)
         }
-        isTimerRunning={status === "running"}
-        energyLevel={
-          today?.targetMinutes
-            ? Math.min(1, today.focusedMinutes / today.targetMinutes)
-            : 0
-        }
         speech={today && dailySpeech({ ...today, status })}
         hasSounds
       />

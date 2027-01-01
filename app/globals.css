@@ -4,72 +4,37 @@
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fredoka), var(--font-sans);
 
-  /* Night in the cat house. Daytime colours are below. */
-  --color-background: #2b1513;
-  --color-surface: rgb(92 42 35 / 0.55);
-  --color-line: rgb(255 228 204 / 0.2);
-  --color-foreground: #fff6ec;
-  --color-muted: #ecd0bc;
-  --color-accent: #ffc566;
-  --color-accent-ink: #35170f;
-  --color-focus: #9be8b0;
+  /* Sage at night. Daytime colours are below. */
+  --color-background: #17201b;
+  --color-surface: #1d2721;
+  /* Behind the cat. */
+  --color-stage: #26342c;
+  --color-line: #34453b;
+  --color-foreground: #eaf1e8;
+  --color-muted: #a5b5a8;
+  --color-accent: #9ccba6;
+  --color-accent-ink: #12211a;
+  --color-focus: #9ccba6;
   --color-danger: #ffb4a8;
 }
 
 :root {
   color-scheme: dark;
-  --panel: #54271f;
-  --panel-solid: rgb(86 40 33 / 0.985);
-  --glass-shine: rgb(255 240 224 / 0.3);
-  --page-top: #6e352b;
-  --page-glow-1: rgb(255 176 92 / 0.32);
-  --page-glow-2: rgb(214 84 84 / 0.34);
-  --house-wall-top: #a65f42;
-  --house-wall-bottom: #7a3f38;
-  --house-sky-top: #34305f;
-  --house-sky-bottom: #dd8a63;
-  --house-hills: #3a2647;
-  --house-sun: #fff0cf;
-  --house-ray: #ffd9ae;
-  --house-floor-top: #6d3b2b;
-  --house-floor-bottom: #45221f;
-  --house-wood: #4a2623;
-  --house-lamp: 1;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --color-background: #fff6e9;
-    --color-surface: rgb(255 251 245 / 0.66);
-    --color-line: rgb(112 58 34 / 0.2);
-    --color-foreground: #3b1d14;
-    --color-muted: #6b4434;
-    --color-accent: #a63d1b;
+    --color-background: #f4f6f0;
+    --color-surface: #fcfdfa;
+    --color-stage: #e7ede2;
+    --color-line: #dae3d5;
+    --color-foreground: #24322a;
+    --color-muted: #55645a;
+    --color-accent: #3c694d;
     --color-accent-ink: #ffffff;
-    --color-focus: #1d6438;
+    --color-focus: #2f6b45;
     --color-danger: #a3231b;
-    --panel: #fff6ea;
-    --panel-solid: rgb(255 244 228 / 0.985);
-    --glass-shine: rgb(255 255 255 / 0.9);
-    --page-top: #ffe3bd;
-    --page-glow-1: rgb(255 178 112 / 0.55);
-    --page-glow-2: rgb(255 158 142 / 0.45);
-    --house-wall-top: #f3c593;
-    --house-wall-bottom: #e6a678;
-    --house-sky-top: #8fd0f2;
-    --house-sky-bottom: #dff3fb;
-    --house-hills: #9cc487;
-    --house-sun: #ffe08a;
-    --house-ray: #fffbe6;
-    --house-floor-top: #b5744d;
-    --house-floor-bottom: #8f5638;
-    --house-wood: #7c4630;
-    --house-lamp: 0.35;
-  }
-
-  .house-night {
-    display: none;
   }
 
   /* The iPhone status bar text is always white in the installed app. */
@@ -79,7 +44,7 @@
     inset: 0 0 auto;
     z-index: 50;
     height: env(safe-area-inset-top);
-    background: #7a3f38;
+    background: var(--color-accent);
   }
 }
 
@@ -89,21 +54,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Something colourful for the glass to blur. A fixed layer, because iOS doesn't
-   support background-attachment: fixed. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(40rem 30rem at 0% 30%, var(--page-glow-1), transparent 70%),
-    radial-gradient(
-      44rem 34rem at 100% 75%,
-      var(--page-glow-2),
-      transparent 70%
-    ),
-    linear-gradient(var(--page-top), var(--color-background));
+/* Room for the main menu, which is a bar at the bottom of phones. */
+@media (width < 40rem) {
+  body:has([data-main-nav]) {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+  }
+  /* The solo timer's focus view hides the menu. */
+  body:has([data-focus-view]) {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 h1,
@@ -116,138 +75,61 @@ h2 {
   outline-offset: 2px;
 }
 
-/* Dialogs hold forms, so they stay solid and easy to read. */
 dialog {
-  background-color: var(--panel);
+  background-color: var(--color-surface);
 }
 
-@utility glass {
+@utility panel {
   border: 1px solid var(--color-line);
   background-color: var(--color-surface);
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 8px 24px rgb(0 0 0 / 0.12);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
-}
-
-.cat-bubble {
-  border: 1px solid rgb(255 255 255 / 0.85);
-  background: rgb(255 250 243 / 0.9);
-  color: #3b1d14;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }
 
 .cat-breathe {
-  animation: cat-breathe 3.6s ease-in-out infinite;
+  animation: cat-breathe 4s ease-in-out infinite;
 }
-.cat-zzz,
 .cat-heart {
   animation: cat-float 3.6s ease-in-out infinite;
 }
 .cat-tail {
   transform-box: fill-box;
   transform-origin: 0% 100%;
-  animation: cat-tail 2.4s ease-in-out infinite;
+  animation: cat-tail 2.8s ease-in-out infinite;
 }
-.cat-pounce {
-  animation: cat-pounce 1.8s ease-in-out infinite;
+.cat-ball {
+  animation: cat-ball 3.6s ease-in-out infinite;
 }
-.cat-yarn {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: cat-yarn 3.6s ease-in-out infinite;
+.cat-fade-in {
+  animation: cat-fade-in 200ms linear both;
 }
 
 @keyframes cat-breathe {
   50% {
-    transform: scaleY(1.035);
+    transform: scaleY(1.02);
   }
 }
 @keyframes cat-float {
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
   }
 }
 @keyframes cat-tail {
   50% {
-    transform: rotate(8deg);
+    transform: rotate(7deg);
   }
 }
-@keyframes cat-pounce {
+@keyframes cat-ball {
   50% {
-    transform: translate(-18px, -5px);
+    transform: translateX(-12px);
   }
 }
-@keyframes cat-yarn {
-  50% {
-    transform: translateX(9px) rotate(70deg);
+@keyframes cat-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [class^="cat-"] {
     animation: none;
-  }
-}
-
-/* Low-power graphics: solid panels, and nothing moves except the static scene's
-   breathing and lamp. The heavy parts aren't hidden here; they never mount. */
-[data-graphics="low-power"] {
-  --color-surface: var(--panel-solid);
-
-  .glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  :is(.cat-tail, .cat-pounce, .cat-yarn, .cat-zzz, .cat-heart, .cat-breathe),
-  .animate-pulse {
-    animation: none;
-  }
-  .flip-card {
-    transition: none;
-  }
-  .cat-stage-static .cat-breathe {
-    animation: cat-breathe 4.5s ease-in-out infinite;
-  }
-  .cat-stage-static .lamp-glow {
-    animation: lamp-flicker 5s ease-in-out infinite;
-  }
-}
-
-.cat-fade-in {
-  animation: cat-fade-in 150ms linear both;
-}
-.cat-fade-out {
-  animation: cat-fade-in 150ms linear reverse both;
-}
-
-@keyframes cat-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes lamp-flicker {
-  40% {
-    opacity: 0.88;
-  }
-  55% {
-    opacity: 0.96;
-  }
-  70% {
-    opacity: 0.84;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-graphics] .cat-stage-static :is(.cat-breathe, .lamp-glow) {
-    animation: none;
-  }
-}
-
-/* For people who turn off see-through effects on their device. */
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --color-surface: var(--panel);
   }
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { NamesGate } from "@/components/names/names-gate";
 import { SubmitButton } from "@/components/submit-button";
-import { TopNav } from "@/components/top-nav";
+import { MainNav } from "@/components/main-nav";
 import { fallbackDisplayName } from "@/lib/profile";
 import { defaultCat, loadCats } from "@/lib/cats";
 import { loadRecapHistory } from "@/lib/recap-history";
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-5 pt-6 pb-12">
-      <TopNav />
+      <MainNav />
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold">{displayName}</h1>

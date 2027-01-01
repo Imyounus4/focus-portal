@@ -35,6 +35,8 @@ npm run dev
   `supabase/migrations/20261231100000_remove_room_limit.sql`, which remove its limits on saved sessions and rooms.
 - Then run `supabase/migrations/20261231090000_delete_recaps.sql`, which lets people delete their own
   study logs. Run it before deploying: the Delete button needs it.
+- Then run `supabase/migrations/20270101000000_card_reviews.sql`, which remembers when each flashcard
+  should come back. Run it before deploying: the Study page's daily review needs it.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.
 

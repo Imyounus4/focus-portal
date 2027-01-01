@@ -37,6 +37,7 @@ export async function saveGoal(
     return { error: "Couldn't save your goal. Please try again." };
   }
   revalidatePath("/profile");
+  revalidatePath("/study");
   return {};
 }
 
@@ -51,5 +52,6 @@ export async function removeGoal(): Promise<FormState> {
     return { error: "Couldn't remove your goal. Please try again." };
   }
   revalidatePath("/profile");
+  revalidatePath("/study");
   return {};
 }

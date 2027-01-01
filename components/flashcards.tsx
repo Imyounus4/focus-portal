@@ -30,7 +30,7 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
         className="touch-manipulation rounded-2xl perspective-distant"
       >
         <span
-          className={`flip-card grid min-h-44 transition-transform duration-500 transform-3d motion-reduce:transition-none ${isFlipped ? "rotate-y-180" : ""}`}
+          className={`grid min-h-44 transition-transform duration-500 transform-3d motion-reduce:transition-none ${isFlipped ? "rotate-y-180" : ""}`}
         >
           <span className={`${face} bg-line/40`} aria-hidden={isFlipped}>
             <span className="text-lg font-bold">{front}</span>
