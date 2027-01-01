@@ -106,6 +106,17 @@ body::before {
     linear-gradient(var(--page-top), var(--color-background));
 }
 
+/* Room for the main menu, which is a bar at the bottom of phones. */
+@media (width < 40rem) {
+  body:has([data-main-nav]) {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+  }
+  /* The solo timer's focus view hides the menu. */
+  body:has([data-focus-view]) {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
 h1,
 h2 {
   font-family: var(--font-display);

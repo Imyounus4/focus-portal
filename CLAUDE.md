@@ -22,9 +22,10 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 ## Solo Timer and Navigation
 - `/` is the solo timer (`components/SoloTimer.tsx`) and works signed out. Stopwatch, 25 min, 50 min or custom. State lives only in `localStorage` as `solo_timer_state` (`status`, `started_at`, `accumulated_seconds`, `target_minutes`), using the elapsed-time rule above. A countdown stops counting at its end. This is separate from the `solo` group session mode.
 - Finishing opens `RecapModal` with `roomId={null}`. Signed-out people can make a quiz only with their own key, and it isn't saved.
-- **Focus view:** while the solo timer runs, only the cat in its ring, the time, Pause and the sound buttons show. Everything else comes back on pause or when time's up. Keep new things out of it. `SoloTimer` renders `TopNav` itself so it can hide it.
+- **Focus view:** while the solo timer runs, only the cat in its ring, the time, Pause and the sound buttons show. Everything else comes back on pause or when time's up. Keep new things out of it. `SoloTimer` renders `MainNav` itself so it can hide it.
 - While it runs, the screen stays awake (`useWakeLock`) and the tab shows the time (`useTabTitle`). A countdown ends with a chime (`useChime`), booked ahead on the sound clock because background tabs slow page timers. It can't play on a locked phone.
-- `TopNav` is on `/`, the dashboard, profile and rooms.
+- `MainNav` (Timer, Groups, Study, Settings) is on `/`, the dashboard, Study, profile and rooms. It is a bar at the bottom of phones and a pill at the top of wider screens. `globals.css` keeps pages clear of the bar.
+- `/welcome` introduces the app and works signed out. The app still opens on the timer. Don't put made-up user numbers on it.
 - The installed app opens on `/` (`start_url` in `public/manifest.json`). Keep the manifest `id` as `/dashboard`: it only identifies the app, and changing it would make existing installs count as a different app.
 - **"From Friends"** in `RecapFeed` is off on every visit: only the user's own study logs show. It is a viewing choice, not a permission: room members can still read each other's recaps.
 
@@ -37,6 +38,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - `cats`: `user_id` (uuid, PK), `coat`, `accessory`. Roommates can read it.
 - `daily_targets`: `user_id` (uuid, PK), `minutes` (int). Only its owner can read it.
 - `goals`: `user_id` (uuid, PK), `title`, `target_date` (date), `started_at`. One per person, and only its owner can read it.
+- `card_reviews`: PK (`user_id`, `recap_id`, `card_index`), `box`, `due_on` (date). When each flashcard comes back. Only its owner can read it. `card_index` is the position after `parseStudyKit()`.
 - `member_names`: `user_id` (uuid, PK), `first_name`, `last_name`, `preferred_name`, `preferred_key` (unique, ignores capitals and invisible characters). Only its owner can read it. Set once through `set_my_names()`, which also copies the preferred name to `profiles.display_name`, the name roommates see. The owner wants names locked: users can't update `profiles` at all, and can insert only `id`. `NamesGate` shows the pop-up on the home page, dashboard, profile and rooms until names are chosen.
 - `group_sessions`: `room_id` (uuid, PK), `id`, `mode` (`together`|`solo`), `goal_minutes`, `break_minutes`, `ended_at`, `updated_at`. One row per room, replaced by the next session.
 - `group_participants`: PK (`room_id`, `user_id`), `session_id`, `base_seconds`, `break_seconds`, `paused_at`, `outcome` (`active`|`done`|`left`|`removed`), `updated_at`. Rows whose `session_id` isn't the current one are old. Both group tables are read-only to users: changes go through `start_group_session`, `join_group_session`, `leave_group_session` and `end_group_session`, and a trigger on `sessions` tracks breaks and early finishes.
@@ -72,6 +74,11 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - Without a key and over the limit, the API returns 403 `byok_or_upgrade_required`.
 - `FREE_DAILY_QUIZZES` in `lib/recap.ts` must match `quizzes_left_today()` in the database.
 
+## Study Page
+- `/study` shows the goal as a countdown, flashcards to review today, and every quiz grouped by `focus_tag`. It reads the latest 100 quizzes.
+- Review rules are pure functions in `lib/review.ts`. A remembered card comes back after 3, 7, 16, then 35 days. A forgotten one comes back tomorrow. Days follow the browser's clock.
+- If `card_reviews` can't be read, the quizzes still show.
+
 ## Working With the Owner
 - The owner isn't a developer. Use plain language and exact click-by-click steps.
 - They run SQL by hand in Supabase (SQL Editor → New query → paste → Run) before merging. Put each database change in a new file in `supabase/migrations/` that is safe to run twice, and send them the SQL.
@@ -94,5 +101,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
   5. Show its upgrade option when the API returns `byok_or_upgrade_required`.
 - PRs #9 to #12 are merged and live: profile page with goal and cat, names pop-up, solo timer, "From Friends", clearer save errors, and deleting study logs. The owner confirmed on the live site that saving, deleting and creating a second room work.
 - **`20261231020000_pro_plan.sql` was run early on the live database.** Its limits blocked solo saves (code P0001) and second rooms. `20261231080000_remove_recap_limit.sql` and `20261231100000_remove_room_limit.sql` removed them. The owner wants no room limit until the Pro plan launches.
+- PR #14 (focus view, cat in the ring, chime) is merged. The bottom menu, Study page and `/welcome` come after it and need `20270101000000_card_reviews.sql` run first.
+- The owner is choosing new colours and a simpler cat from samples. Don't change either until they pick.
 - Not yet confirmed live: a deleted group log disappearing from a roommate's screen without a refresh.
 - **On hold: Strict Focus Mode.** It doesn't exist yet. Ask the owner what it should do before building it.

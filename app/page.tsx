@@ -31,6 +31,10 @@ export default async function SoloPage() {
             <Link href="/login?mode=signup&next=/" className={link}>
               create an account
             </Link>
+            .{" "}
+            <Link href="/welcome" className={link}>
+              See how it works
+            </Link>
           </p>
         )}
       </SoloTimer>

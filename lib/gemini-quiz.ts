@@ -145,6 +145,6 @@ export function ownKeyProblem(error: unknown): string | null {
     error.status === 403 ||
     (error.status === 400 && /api.?key/i.test(error.message));
   return isBadKey
-    ? "Google didn't accept your Gemini key. Check it in AI Settings."
+    ? "Google didn't accept your Gemini key. Check it in Settings."
     : null;
 }

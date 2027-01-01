@@ -5,7 +5,7 @@ import { RoomLeaderboard } from "@/components/RoomLeaderboard";
 import { RoomTimers } from "@/components/RoomTimers";
 import { ConfirmAction } from "@/components/confirm-action";
 import { NamesGate } from "@/components/names/names-gate";
-import { TopNav } from "@/components/top-nav";
+import { MainNav } from "@/components/main-nav";
 import { loadCats } from "@/lib/cats";
 import { loadRoomMembers } from "@/lib/room-members";
 import { isUuid } from "@/lib/uuid";
@@ -43,7 +43,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[id]">) {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 pt-6 pb-12">
-      <TopNav />
+      <MainNav />
 
       <header className="flex flex-col gap-4">
         <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">

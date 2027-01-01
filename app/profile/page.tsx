@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { NamesGate } from "@/components/names/names-gate";
 import { card } from "@/components/styles";
-import { TopNav } from "@/components/top-nav";
+import { MainNav } from "@/components/main-nav";
 import { defaultCat, loadCats } from "@/lib/cats";
 import { loadMemberNames } from "@/lib/member-names";
 import { fallbackDisplayName } from "@/lib/profile";
@@ -47,7 +47,7 @@ export default async function ProfilePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-5 pt-6 pb-12">
-      <TopNav />
+      <MainNav />
       <Link
         href="/dashboard"
         className="inline-flex min-h-12 items-center gap-2 self-start font-medium text-muted hover:text-foreground"

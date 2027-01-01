@@ -84,6 +84,15 @@ export type Goal = {
   started_at: string;
 };
 
+/** When a flashcard comes back. `due_on` is YYYY-MM-DD. */
+export type CardReview = {
+  user_id: string;
+  recap_id: string;
+  card_index: number;
+  box: number;
+  due_on: string;
+};
+
 export type GroupMode = "together" | "solo";
 
 export type GroupSession = {
@@ -117,6 +126,7 @@ export type Database = {
       daily_targets: Table<DailyTarget, "user_id" | "minutes">;
       member_names: Table<MemberNames, keyof MemberNames>;
       goals: Table<Goal, "user_id" | "title" | "target_date">;
+      card_reviews: Table<CardReview, keyof CardReview>;
       group_sessions: Table<GroupSession, keyof GroupSession>;
       group_participants: Table<GroupParticipant, keyof GroupParticipant>;
       sessions: Table<FocusSession, "room_id" | "user_id">;

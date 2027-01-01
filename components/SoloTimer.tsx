@@ -17,7 +17,7 @@ import { MyRecaps } from "./my-recaps";
 import { RecapModal } from "./RecapModal";
 import { SoloLength } from "./solo-length";
 import { card, primaryButton, secondaryButton } from "./styles";
-import { TopNav } from "./top-nav";
+import { MainNav } from "./main-nav";
 
 const SPEECH = {
   stopped: "Ready when you are.",
@@ -73,8 +73,8 @@ export function SoloTimer({ user, children }: SoloTimerProps) {
   return (
     <>
       {/* Focus view: while the timer runs, everything else is hidden. */}
-      <div hidden={isRunning}>
-        <TopNav />
+      <div className={isRunning ? "hidden" : "contents"}>
+        <MainNav />
       </div>
 
       <section
