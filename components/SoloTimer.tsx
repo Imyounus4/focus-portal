@@ -93,10 +93,7 @@ export function SoloTimer({ user, children }: SoloTimerProps) {
         <CatRing
           look={user?.look ?? ROOM_CAT}
           mood={isDone ? "happy" : restingMood(status, user?.id ?? "", now)}
-          isTimerRunning={isRunning}
-          energyLevel={progress}
           progress={progress}
-          isFocusing={isRunning}
         />
 
         <div className="flex flex-col items-center gap-2 text-center">

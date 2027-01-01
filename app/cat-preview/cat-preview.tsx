@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CozyCatStage } from "@/components/cat/cozy-cat-stage";
-import { GraphicsModeToggle } from "@/components/graphics-mode";
 import { PeerStrip, type StripPeer } from "@/components/peer-strip";
 import { TimerControls } from "@/components/timer-controls";
 import { useNow } from "@/hooks/use-now";
@@ -55,12 +54,9 @@ export function CatPreview() {
       <CozyCatStage
         look={ROOM_CAT}
         mood={picked.id}
-        isTimerRunning={timer.status === "running"}
-        energyLevel={progress}
         speech={picked.speech}
         hasSounds
       />
-      <GraphicsModeToggle />
       <div role="group" aria-label="Mood" className="flex flex-wrap gap-2">
         {MOODS.map((mood) => (
           <button
@@ -68,7 +64,7 @@ export function CatPreview() {
             type="button"
             aria-pressed={picked.id === mood.id}
             onClick={() => setPicked(mood)}
-            className="glass min-h-11 touch-manipulation rounded-full px-4 text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-ink"
+            className="panel min-h-11 touch-manipulation rounded-full px-4 text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-ink"
           >
             {mood.label}
           </button>

@@ -268,8 +268,6 @@ export function RoomTimers({
       <CozyCatStage
         look={sharedMood ? ROOM_CAT : catOf(currentUserId)}
         mood={mood}
-        isTimerRunning={timer.status === "running"}
-        energyLevel={me?.state === "done" ? 1 : progress}
         // Waits for the session, or the cat would change its mind on loading.
         speech={isReady ? speech : null}
         hasSounds

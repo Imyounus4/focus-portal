@@ -22,9 +22,9 @@ export function MainNav() {
       aria-label="Main"
       // globals.css keeps the page clear of the bar on phones.
       data-main-nav
-      className="flex items-center gap-2 max-sm:glass max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-x-0 max-sm:border-b-0 max-sm:px-3 max-sm:pt-1.5 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.375rem)]"
+      className="flex items-center gap-2 max-sm:panel max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:border-x-0 max-sm:border-b-0 max-sm:px-3 max-sm:pt-1.5 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.375rem)]"
     >
-      <ul className="flex min-w-0 flex-1 gap-1 sm:glass sm:rounded-full sm:p-1">
+      <ul className="flex min-w-0 flex-1 gap-1 sm:panel sm:rounded-full sm:p-1">
         {LINKS.map(({ href, label, icon: Icon }) => (
           <li key={href} className="flex-1">
             <Link

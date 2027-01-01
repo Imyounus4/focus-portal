@@ -1,11 +1,10 @@
 # Focus Accountability Portal — Project Rules
 
 ## Overview
-A mobile-first solo and multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, add notes or a photo after a session, and get AI flashcards and a quiz + weekly streaks. The home page is a solo timer that needs no account. A cat-themed, glassy design.
+A mobile-first solo and multiplayer focus/study accountability web app (PWA). Users join shared rooms, run live peer-synced timers, add notes or a photo after a session, and get AI flashcards and a quiz + weekly streaks. The home page is a solo timer that needs no account. A calm, flat, cat-themed design in sage green.
 
 ## Tech Stack
 - **Framework:** Next.js (App Router, TypeScript)
-- **3D cat:** `three`, `@react-three/fiber`, `@react-three/drei`
 - **Styling:** Tailwind CSS (mobile-first, clean dark/light UI, large tap targets for iOS/iPadOS)
 - **Database, Auth & Realtime:** Supabase (`@supabase/supabase-js` and `@supabase/ssr`)
 - **AI Engine:** Google Gemini API (`@google/genai`) using model `gemini-3.5-flash-lite` (text and image input)
@@ -47,14 +46,12 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - The cat never runs away. When someone finishes early or goes over their break, it looks sad with 💔 in its thought cloud. It cheers up when they join again, or reach the goal.
 - `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
 - The rules are pure functions in `lib/group-session.ts`, `lib/cat-mood.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
-- **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. The switch is in Settings (the gear). `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
-- Rich is 3D (React Three Fiber, in `components/cat-3d/`), loaded with `ssr: false` and unmounted in Low Power. `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the named parts of `Mochi` in `useFrame` without re-rendering. The model is built from code in `clay.ts`; there are no model files. Keep particles within `MAX_PARTICLES`.
-- The flat `StaticScene` covers while 3D loads, and stays if WebGL is missing or lost.
+- The cat is one flat SVG shape with a tiny face (`components/cat/`), on a plain background. The owner chose this ("Soft") over the earlier 3D cat and detailed room, so don't bring those, the graphics modes or Tilt back. Only CSS moves it, and it stays still with Reduce Motion.
+- `COAT_COLORS` sets each coat. Check that new ones show up on white cards and at night.
 - The cat never leaves. Don't add a "ran away" mood: use `sad` with 💔.
-- Low power: CSS only. No WebGL, animation frames, listeners, particles or `backdrop-filter`. Unmount heavy parts, don't hide them.
-- `/cat-preview` (not linked, no sign-in) shows every mood in both modes with sample people.
+- `/cat-preview` (not linked, no sign-in) shows every mood with sample people.
 - Accessories unlock by best streak (`lib/cats.ts`). This is only checked in the browser.
-- Colours are tokens in `app/globals.css`, with day and night versions that follow the device. Use the `glass` utility or `card` for panels. Dialogs stay solid.
+- Colours are tokens in `app/globals.css`, with day and night versions that follow the device. The owner chose this palette ("Sage"). Use the `panel` utility or `card` for panels. No gradients, blur or shadows. The app icon is a cat in a timer ring, in the same green.
 - Sounds are generated in the browser (`lib/cat-sounds.ts`) and must start from a tap.
 
 ## Environment Variables Required
@@ -89,7 +86,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 ## Lessons
 - The live database was partly set up by hand, so it can be stricter than the migrations. `recaps.ai_summary` was `not null` there, which broke saving quizzes. Don't assume a column is optional.
 - An unexplained refusal on the live site can come from SQL that was run early. Ask for the error code, and list the triggers on the table before guessing.
-- Not yet confirmed on a real iPhone or iPad: 3D smoothness and battery use, Tilt, sounds, the chime, and the screen staying awake. If 3D is heavy, make it lighter.
+- Not yet confirmed on a real iPhone or iPad: sounds, the chime, and the screen staying awake.
 
 ## Status (31 December 2026)
 - PR #7 (cat house, group sessions, graphics modes, 3D Mochi, photo quizzes) is merged and live.
@@ -102,6 +99,6 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - PRs #9 to #12 are merged and live: profile page with goal and cat, names pop-up, solo timer, "From Friends", clearer save errors, and deleting study logs. The owner confirmed on the live site that saving, deleting and creating a second room work.
 - **`20261231020000_pro_plan.sql` was run early on the live database.** Its limits blocked solo saves (code P0001) and second rooms. `20261231080000_remove_recap_limit.sql` and `20261231100000_remove_room_limit.sql` removed them. The owner wants no room limit until the Pro plan launches.
 - PR #14 (focus view, cat in the ring, chime) is merged. The bottom menu, Study page and `/welcome` come after it and need `20270101000000_card_reviews.sql` run first.
-- The owner is choosing new colours and a simpler cat from samples. Don't change either until they pick.
+- The Sage colours, Soft cat and new app icon are in the same pull request, #15.
 - Not yet confirmed live: a deleted group log disappearing from a roommate's screen without a refresh.
 - **On hold: Strict Focus Mode.** It doesn't exist yet. Ask the owner what it should do before building it.

@@ -1,43 +1,34 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useState } from "react";
-import { useGraphicsMode } from "@/hooks/use-graphics-mode";
-import type { CatInputs } from "@/lib/cat-rig";
+import type { CatMood } from "@/lib/cat-mood";
 import type { CatLook } from "@/lib/cats";
-import { SoundButton, TiltButton } from "./stage-buttons";
-import { StaticScene } from "./static-scene";
-
-// The 3D code is only downloaded in Rich mode, and never runs on the server.
-const RichScene = dynamic(() => import("@/components/cat-3d/rich-scene"), {
-  ssr: false,
-});
-
-/** Both scenes take exactly this, so neither can affect how the app behaves. */
-export type SceneProps = CatInputs & { look: CatLook };
+import { CatBody } from "./cat-body";
+import { SoundButton } from "./sound-button";
 
 function Bubble({ speech, isSad }: { speech: string; isSad: boolean }) {
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-col items-center">
+    <div className="pointer-events-none absolute inset-x-3 top-4 flex flex-col items-center">
       <p
         role="status"
-        className={`cat-bubble flex max-w-sm items-center gap-2.5 px-5 py-2.5 text-center leading-snug font-bold text-balance ${isSad ? "rounded-[2rem]" : "rounded-3xl"}`}
+        className="flex max-w-sm items-center gap-2.5 rounded-3xl bg-surface px-5 py-2.5 text-center leading-snug font-bold text-balance"
       >
         {isSad && (
-          <span className="cat-heart text-3xl leading-none" aria-hidden="true">
+          <span className="cat-heart text-2xl leading-none" aria-hidden="true">
             💔
           </span>
         )}
         {speech}
       </p>
       {/* Small puffs make it a thought cloud. */}
-      <span className="cat-bubble mt-1.5 -ml-8 size-4 rounded-full" />
-      <span className="cat-bubble mt-1 -ml-12 size-2.5 rounded-full" />
+      <span className="mt-1.5 -ml-8 size-3 rounded-full bg-surface" />
+      <span className="mt-1 -ml-12 size-2 rounded-full bg-surface" />
     </div>
   );
 }
 
-type CozyCatStageProps = SceneProps & {
+type CozyCatStageProps = {
+  look: CatLook;
+  mood: CatMood;
   /** What the cat is thinking. Leave out while it isn't known yet. */
   speech?: string | null;
   hasSounds?: boolean;
@@ -45,29 +36,38 @@ type CozyCatStageProps = SceneProps & {
   className?: string;
 };
 
-/** The cat's house, in 3D or flat depending on the graphics mode. */
+/** The cat on a plain background. Only CSS moves it. */
 export function CozyCatStage({
+  look,
+  mood,
   speech,
   hasSounds = false,
   isRound = false,
-  className = "h-80 sm:h-96",
-  ...scene
+  className = "h-72",
 }: CozyCatStageProps) {
-  const { mode } = useGraphicsMode();
-  const [is3DReady, setIs3DReady] = useState(false);
-  const isRich = mode === "rich";
-
   return (
     <div
-      className={`relative isolate shrink-0 overflow-hidden ${isRound ? "rounded-full" : "rounded-[2rem] border border-line shadow-xl shadow-black/20"} ${className}`}
+      className={`relative flex shrink-0 justify-center overflow-hidden bg-stage ${isRound ? "items-center rounded-full" : "items-end rounded-3xl pb-6"} ${className}`}
     >
-      {isRich && <RichScene {...scene} onReadyChange={setIs3DReady} />}
-      {/* Covers for the 3D scene while it loads, or if it can't run here. */}
-      {!(isRich && is3DReady) && <StaticScene {...scene} />}
-      {isRich && is3DReady && hasSounds && (
-        <TiltButton className="absolute bottom-3 left-3" />
-      )}
-      {speech && <Bubble speech={speech} isSad={scene.mood === "sad"} />}
+      <svg
+        viewBox="-100 -150 200 156"
+        aria-hidden="true"
+        className={isRound ? "h-[62%]" : "h-44"}
+      >
+        <path
+          d="M-80 2H80"
+          stroke="currentColor"
+          strokeOpacity=".2"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <g key={mood} className="cat-fade-in">
+          <g className="cat-breathe">
+            <CatBody look={look} mood={mood} />
+          </g>
+        </g>
+      </svg>
+      {speech && <Bubble speech={speech} isSad={mood === "sad"} />}
       {hasSounds && (
         <div
           role="group"

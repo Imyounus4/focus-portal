@@ -5,4 +5,4 @@ export const primaryButton = `${button} bg-accent text-accent-ink hover:bg-accen
 export const secondaryButton = `${button} border border-line bg-line/30 text-foreground hover:bg-line active:bg-line`;
 export const dangerButton = `${button} bg-danger text-accent-ink hover:bg-danger/90 active:bg-danger/80`;
 
-export const card = "glass rounded-3xl p-5";
+export const card = "panel rounded-3xl p-5";

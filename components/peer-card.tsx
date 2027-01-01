@@ -22,7 +22,7 @@ export function PeerCard({
   mood,
 }: PeerCardProps) {
   return (
-    <li className="glass flex items-center gap-3 rounded-3xl p-4">
+    <li className="panel flex items-center gap-3 rounded-3xl p-4">
       <CatFigure look={look} mood={mood} className="h-20 w-22 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">

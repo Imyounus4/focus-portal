@@ -15,7 +15,7 @@ export function RoomList({ rooms }: RoomListProps) {
   }
   if (rooms.length === 0) {
     return (
-      <div className="glass flex flex-col items-center gap-3 rounded-3xl p-5 text-center">
+      <div className="panel flex flex-col items-center gap-3 rounded-3xl p-5 text-center">
         <CatFigure
           look={{ coat: "calico", accessory: "none" }}
           mood="play"
@@ -29,7 +29,7 @@ export function RoomList({ rooms }: RoomListProps) {
   }
 
   return (
-    <ul className="divide-y divide-line glass overflow-hidden rounded-3xl">
+    <ul className="divide-y divide-line panel overflow-hidden rounded-3xl">
       {rooms.map((room) => (
         <li key={room.id}>
           <Link

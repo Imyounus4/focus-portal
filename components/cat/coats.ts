@@ -2,62 +2,25 @@ import type { CatCoat } from "@/types/database";
 
 export type CoatColors = {
   fur: string;
-  dark: string;
   belly: string;
-  line: string;
-  eye: string;
-  whisker: string;
+  /** Eyes and mouth. */
+  face: string;
+  /** Head patch, then body patch. */
   patches?: [string, string];
 };
 
+const DARK_FACE = "#24322a";
+
 export const COAT_COLORS: Record<CatCoat, CoatColors> = {
-  ginger: {
-    fur: "#f0a050",
-    dark: "#cf7430",
-    belly: "#fff1dc",
-    line: "#4a2214",
-    eye: "#fffbe8",
-    whisker: "#fff3df",
-  },
-  midnight: {
-    fur: "#3b3554",
-    dark: "#5b5380",
-    belly: "#776da3",
-    line: "#ffe59a",
-    eye: "#ffe071",
-    whisker: "#e6defa",
-  },
-  latte: {
-    fur: "#d9a878",
-    dark: "#a8703f",
-    belly: "#fff4e4",
-    line: "#4a2a1a",
-    eye: "#fffdf2",
-    whisker: "#fff3df",
-  },
+  ginger: { fur: "#e3ac7c", belly: "#fbf0e2", face: DARK_FACE },
+  midnight: { fur: "#5b5870", belly: "#85829c", face: "#f4f6f0" },
+  latte: { fur: "#b78c6a", belly: "#f1e2d1", face: DARK_FACE },
   calico: {
-    fur: "#fffaf4",
-    dark: "#4a3a3c",
-    belly: "#ffffff",
-    line: "#4a2f36",
-    eye: "#ffe9a8",
-    whisker: "#b99aa0",
-    patches: ["#4a3a3c", "#e08a3e"],
+    fur: "#eee5d7",
+    belly: "#fffdf8",
+    face: DARK_FACE,
+    patches: ["#e3ac7c", "#6b605a"],
   },
-  silver: {
-    fur: "#a9b0bd",
-    dark: "#757d8d",
-    belly: "#f5f7fa",
-    line: "#2a3040",
-    eye: "#e9fff4",
-    whisker: "#f5f7fa",
-  },
-  snow: {
-    fur: "#f8f1e7",
-    dark: "#d8c8b6",
-    belly: "#ffffff",
-    line: "#4a3428",
-    eye: "#bfe6ff",
-    whisker: "#cdb9a4",
-  },
+  silver: { fur: "#a5aeb3", belly: "#eceff0", face: DARK_FACE },
+  snow: { fur: "#e9dfcf", belly: "#fffdf8", face: DARK_FACE },
 };
