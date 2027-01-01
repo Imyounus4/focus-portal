@@ -6,12 +6,13 @@ import { useGeminiKey } from "@/hooks/use-gemini-key";
 import type { FormState } from "@/lib/form-state";
 import { looksLikeGeminiKey } from "@/lib/gemini-key";
 import { FormMessage } from "./form-message";
+import { ReminderSwitch } from "./reminder-switch";
 import { primaryButton, secondaryButton } from "./styles";
 import { TextField } from "./text-field";
 
 type SettingsModalProps = { isOpen: boolean; onClose: () => void };
 
-/** Where people can add their own Gemini key. It stays in this browser. */
+/** Daily reminders, and their own Gemini key, which stays in this browser. */
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { key, saveKey } = useGeminiKey();
@@ -69,6 +70,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <X className="size-6" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Checks again each time it opens. */}
+        {isOpen && <ReminderSwitch />}
 
         <TextField
           name="gemini_key"

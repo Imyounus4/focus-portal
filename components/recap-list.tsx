@@ -15,6 +15,7 @@ type RecapListProps = {
   onRetry: () => void;
   emptyText: string;
   currentUserId: string;
+  hasKits?: boolean;
   /** Takes a deleted study log off the list. */
   onDeleted: (id: string) => void;
 };
@@ -25,6 +26,7 @@ export function RecapList({
   onRetry,
   emptyText,
   currentUserId,
+  hasKits,
   onDeleted,
 }: RecapListProps) {
   const now = useNow(ONE_MINUTE);
@@ -56,6 +58,7 @@ export function RecapList({
           key={recap.id}
           recap={recap}
           now={now}
+          hasKit={hasKits}
           onDelete={
             recap.user_id === currentUserId
               ? () => handleDelete(recap.id)

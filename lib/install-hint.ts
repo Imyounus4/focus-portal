@@ -1,7 +1,7 @@
 const DISMISSED_KEY = "install-hint-dismissed";
 
 /** True in Safari on iPhone or iPad when the app isn't already installed. */
-function canInstallFromSafari(): boolean {
+export function canInstallFromSafari(): boolean {
   const { userAgent, maxTouchPoints } = navigator;
   // iPads identify as Macs by default, but no Mac has a touchscreen.
   const isIos =

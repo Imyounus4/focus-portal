@@ -1,6 +1,12 @@
 "use client";
 
-import { KeyRound, LoaderCircle, Sparkles, X } from "lucide-react";
+import {
+  ChevronRight,
+  KeyRound,
+  LoaderCircle,
+  Sparkles,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatMinutes } from "@/lib/duration";
@@ -28,6 +34,8 @@ type RecapModalProps = {
   isGuest?: boolean;
   isOpen: boolean;
   durationMinutes: number;
+  /** Starts off the note, until it is changed. */
+  initialNote?: string;
   /** Resets the timer once the session is over. */
   onReset: () => void;
   onSaved: () => void;
@@ -39,14 +47,18 @@ export function RecapModal({
   isGuest = false,
   isOpen,
   durationMinutes,
+  initialNote = "",
   onReset,
   onSaved,
   onClose,
 }: RecapModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [note, setNote] = useState("");
+  // Null until they type.
+  const [draft, setDraft] = useState<string | null>(null);
+  const note = draft ?? initialNote;
   const [photo, setPhoto] = useState<CompressedImage | null>(null);
   const [error, setError] = useState<string>();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { key: geminiKey } = useGeminiKey();
   const [saving, setSaving] = useState<"quiz" | "plain" | null>(null);
@@ -60,7 +72,8 @@ export function RecapModal({
   }, [isOpen]);
 
   function endSession() {
-    setNote("");
+    setDraft(null);
+    setIsMoreOpen(false);
     setPhoto(null);
     setGuestKit(null);
     setError(undefined);
@@ -87,9 +100,10 @@ export function RecapModal({
           );
     setSaving(null);
     if (result.error !== null) {
-      setError(
-        result.error === KEY_OR_UPGRADE_REQUIRED ? LIMIT_REACHED : result.error,
-      );
+      const isOverLimit = result.error === KEY_OR_UPGRADE_REQUIRED;
+      setError(isOverLimit ? LIMIT_REACHED : result.error);
+      // That's where the key goes.
+      if (isOverLimit) setIsMoreOpen(true);
       return;
     }
     if (result.guestKit) {
@@ -102,7 +116,7 @@ export function RecapModal({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    void save("quiz");
+    void save(isGuest ? "quiz" : "plain");
   }
 
   return (
@@ -156,97 +170,134 @@ export function RecapModal({
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-2">
-                <label htmlFor="recap-note" className="text-sm font-medium">
-                  What did you study?
-                </label>
-                <textarea
-                  id="recap-note"
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  readOnly={isSaving}
-                  rows={4}
-                  maxLength={MAX_NOTE_LENGTH}
-                  aria-describedby="recap-note-hint"
-                  placeholder="Dump messy notes of what you finished (e.g., read ch 3, kinda stuck on sql joins, finished flashcards)..."
-                  className="w-full resize-none rounded-2xl border border-line bg-background/70 px-4 py-3 text-base placeholder:text-muted"
+              {/* Signed out without a key, a note couldn't be used. */}
+              {canMakeQuiz && (
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="recap-note" className="text-sm font-medium">
+                    What did you study?
+                  </label>
+                  <textarea
+                    id="recap-note"
+                    value={note}
+                    onChange={(event) => setDraft(event.target.value)}
+                    readOnly={isSaving}
+                    rows={3}
+                    maxLength={MAX_NOTE_LENGTH}
+                    aria-describedby="recap-note-hint"
+                    placeholder="A rough note is enough."
+                    className="w-full resize-none rounded-2xl border border-line bg-background/70 px-4 py-3 text-base placeholder:text-muted"
+                  />
+                  <p id="recap-note-hint" className="text-sm text-muted">
+                    {roomId
+                      ? "Everyone in this room can choose to see your note and quiz."
+                      : isGuest
+                        ? "Nothing here is saved while you're signed out."
+                        : "Only you can see your note and quiz."}
+                  </p>
+                </div>
+              )}
+              {photo && (
+                <PhotoPicker
+                  photo={photo}
+                  disabled={isSaving}
+                  onChange={setPhoto}
                 />
-                <p id="recap-note-hint" className="text-sm text-muted">
-                  {roomId
-                    ? "Everyone in this room can choose to see your note and quiz."
-                    : isGuest
-                      ? "Nothing here is saved while you're signed out."
-                      : "Only you can see your note and quiz."}{" "}
-                  Your photo is only used to make the quiz, and isn&apos;t saved.
-                </p>
-              </div>
-
-              <PhotoPicker photo={photo} disabled={isSaving} onChange={setPhoto} />
-
-              {isGuest && (
-                <p className="rounded-2xl bg-line/40 px-4 py-3 text-sm">
-                  <Link
-                    href="/login?next=/"
-                    className="font-semibold text-accent underline underline-offset-4"
-                  >
-                    Sign in
-                  </Link>{" "}
-                  to save this session and get quizzes and flashcards. Your time
-                  will be waiting.
-                  {!geminiKey && " Or use your own Gemini key below, without saving."}
-                </p>
               )}
 
               <FormMessage error={error} />
 
-              <button
-                type="submit"
-                disabled={isSaving || !canMakeQuiz || (!note.trim() && !photo)}
-                aria-busy={saving === "quiz"}
-                className={primaryButton}
-              >
-                {saving === "quiz" ? (
-                  <LoaderCircle
-                    className="size-5 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Sparkles className="size-5" aria-hidden="true" />
-                )}
-                {saving === "quiz"
-                  ? "Reading your notes & generating quiz..."
-                  : isGuest
-                    ? "Generate Quiz"
-                    : "Generate Quiz & Save"}
-              </button>
-              {/* A session can be logged without writing anything. */}
-              {!isGuest && (
+              {isGuest ? (
+                <>
+                  <p className="text-muted">
+                    Sign in to save this session and get flashcards. Your time
+                    will be waiting.
+                  </p>
+                  <Link href="/login?next=/" className={primaryButton}>
+                    Sign In to Save
+                  </Link>
+                </>
+              ) : (
                 <button
-                  type="button"
+                  type="submit"
                   disabled={isSaving}
-                  onClick={() => void save("plain")}
-                  className={secondaryButton}
+                  aria-busy={saving === "plain"}
+                  className={primaryButton}
                 >
-                  {saving === "plain" ? "Saving…" : "Save Without a Quiz"}
+                  {saving === "plain" ? "Saving…" : "Save"}
                 </button>
               )}
+              {canMakeQuiz && (
+                <button
+                  type="button"
+                  disabled={isSaving || (!note.trim() && !photo)}
+                  aria-busy={saving === "quiz"}
+                  onClick={() => void save("quiz")}
+                  className={secondaryButton}
+                >
+                  {saving === "quiz" ? (
+                    <LoaderCircle
+                      className="size-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Sparkles className="size-5" aria-hidden="true" />
+                  )}
+                  {saving === "quiz"
+                    ? "Making your quiz…"
+                    : isGuest
+                      ? "Make a Quiz"
+                      : "Save & Make a Quiz"}
+                </button>
+              )}
+
               <button
                 type="button"
-                disabled={isSaving}
-                onClick={endSession}
-                className={secondaryButton}
+                aria-expanded={isMoreOpen}
+                onClick={() => setIsMoreOpen(!isMoreOpen)}
+                className="inline-flex min-h-11 touch-manipulation items-center justify-center gap-1 text-sm font-semibold text-muted hover:text-foreground"
               >
-                Skip & Reset
+                More
+                <ChevronRight
+                  className={`size-4 transition-transform motion-reduce:transition-none ${isMoreOpen ? "rotate-90" : ""}`}
+                  aria-hidden="true"
+                />
               </button>
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={() => setIsSettingsOpen(true)}
-                className="inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 text-sm font-semibold text-muted hover:text-foreground disabled:opacity-60"
-              >
-                <KeyRound className="size-4" aria-hidden="true" />
-                {geminiKey ? "Using your Gemini key" : "Use your own Gemini key"}
-              </button>
+              {isMoreOpen && (
+                <div className="flex flex-col gap-3">
+                  {canMakeQuiz && !photo && (
+                    <div className="flex flex-col gap-2">
+                      <PhotoPicker
+                        photo={null}
+                        disabled={isSaving}
+                        onChange={setPhoto}
+                      />
+                      <p className="text-sm text-muted">
+                        A photo of your notes is only used to make the quiz, and
+                        isn&apos;t saved.
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => setIsSettingsOpen(true)}
+                    className={secondaryButton}
+                  >
+                    <KeyRound className="size-5" aria-hidden="true" />
+                    {geminiKey
+                      ? "Using Your Gemini Key"
+                      : "Use Your Own Gemini Key"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={endSession}
+                    className={secondaryButton}
+                  >
+                    Don&apos;t Save
+                  </button>
+                </div>
+              )}
             </>
           )}
         </form>

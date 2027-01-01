@@ -2,7 +2,6 @@
 
 import { Flame } from "lucide-react";
 import { Stat } from "@/components/stat";
-import { card } from "@/components/styles";
 import { useNow } from "@/hooks/use-now";
 import { calculateStreak, weeklyMinutes, type RecapStat } from "@/utils/stats";
 
@@ -37,7 +36,7 @@ export function PersonalStats({ recaps, totalSessions }: PersonalStatsProps) {
   return (
     <dl
       aria-label="Your stats"
-      className={`${card} grid grid-cols-3 gap-3 sm:gap-6`}
+      className="grid grid-cols-3 gap-3 border-t border-line pt-4 sm:gap-6"
     >
       <Stat label="Current streak">
         <span className="inline-flex items-center gap-1.5">

@@ -93,6 +93,15 @@ export type CardReview = {
   due_on: string;
 };
 
+/** A device that gets daily reminders. */
+export type PushSubscriptionRow = {
+  endpoint: string;
+  user_id: string;
+  p256dh: string;
+  auth: string;
+  created_at: string;
+};
+
 export type GroupMode = "together" | "solo";
 
 export type GroupSession = {
@@ -127,6 +136,10 @@ export type Database = {
       member_names: Table<MemberNames, keyof MemberNames>;
       goals: Table<Goal, "user_id" | "title" | "target_date">;
       card_reviews: Table<CardReview, keyof CardReview>;
+      push_subscriptions: Table<
+        PushSubscriptionRow,
+        "endpoint" | "user_id" | "p256dh" | "auth"
+      >;
       group_sessions: Table<GroupSession, keyof GroupSession>;
       group_participants: Table<GroupParticipant, keyof GroupParticipant>;
       sessions: Table<FocusSession, "room_id" | "user_id">;
@@ -141,6 +154,16 @@ export type Database = {
       set_my_names: {
         Args: { first_name: string; last_name: string; preferred_name: string };
         Returns: "saved" | "taken" | "already_set";
+      };
+      /** `person` is only for the server. It is the caller by default. */
+      cards_due: { Args: { today: string; person?: string }; Returns: number };
+      save_push_subscription: {
+        Args: {
+          device_endpoint: string;
+          device_p256dh: string;
+          device_auth: string;
+        };
+        Returns: undefined;
       };
       quizzes_left_today: {
         Args: Record<never, never>;

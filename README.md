@@ -37,8 +37,15 @@ npm run dev
   study logs. Run it before deploying: the Delete button needs it.
 - Then run `supabase/migrations/20270101000000_card_reviews.sql`, which remembers when each flashcard
   should come back. Run it before deploying: the Study page's daily review needs it.
+- Then run `supabase/migrations/20270102000000_reminders.sql`, which counts the cards that are ready
+  and keeps which devices want daily reminders.
 - Under **Authentication → URL Configuration**, set the Site URL and add
   `<your-origin>/auth/callback` to the redirect URLs so email confirmation links work.
+
+## Daily reminders (optional)
+
+Set the four reminder variables in `.env.example` on the server. `npx web-push generate-vapid-keys`
+makes the key pair. `vercel.json` calls `/api/reminders` once a day.
 
 ## Scripts
 

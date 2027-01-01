@@ -12,11 +12,18 @@ const pill = "rounded-full px-3 py-1 text-sm font-medium";
 type RecapCardProps = {
   recap: FeedRecap;
   now: number;
+  /** False where the quiz is already shown elsewhere on the page. */
+  hasKit?: boolean;
   /** Only for the user's own. */
   onDelete?: () => Promise<FormState>;
 };
 
-export function RecapCard({ recap, now, onDelete }: RecapCardProps) {
+export function RecapCard({
+  recap,
+  now,
+  hasKit = true,
+  onDelete,
+}: RecapCardProps) {
   const studyKit = parseStudyKit(recap.study_kit);
 
   return (
@@ -50,7 +57,7 @@ export function RecapCard({ recap, now, onDelete }: RecapCardProps) {
           ))}
         </ul>
       )}
-      {studyKit && <StudyKitCard kit={studyKit} />}
+      {hasKit && studyKit && <StudyKitCard kit={studyKit} />}
       {/* Photo-only recaps have no note. */}
       {recap.raw_note && (
         <details className="group">

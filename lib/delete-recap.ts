@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/client";
+import { announceCardsChanged } from "./cards-changed";
 import type { FormState } from "./form-state";
 
 const DELETED_EVENT = "recap-deleted";
@@ -17,6 +18,7 @@ export async function deleteRecap(id: string): Promise<FormState> {
     };
   }
   window.dispatchEvent(new Event(DELETED_EVENT));
+  announceCardsChanged();
   return {};
 }
 
