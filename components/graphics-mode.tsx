@@ -12,6 +12,7 @@ export function GraphicsModeAttribute() {
   return null;
 }
 
+/** A settings row. */
 export function GraphicsModeToggle() {
   const { mode, setMode } = useGraphicsMode();
   const isLowPower = mode === "low-power";
@@ -20,14 +21,22 @@ export function GraphicsModeToggle() {
       type="button"
       role="switch"
       aria-checked={isLowPower}
-      aria-label="Low Power graphics"
       disabled={!mode}
       onClick={() => setMode(isLowPower ? "rich" : "low-power")}
-      // The ::after makes the tap area 44px tall without a bulky pill.
-      className="relative inline-flex h-7 touch-manipulation items-center gap-1 rounded-full border border-line bg-line/30 px-2.5 text-xs font-bold whitespace-nowrap text-muted after:absolute after:-inset-y-2 after:inset-x-0 hover:text-foreground"
+      className="group flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 text-left"
     >
-      <span aria-hidden="true">{isLowPower ? "🔋" : "⚡"}</span>
-      {isLowPower ? "Low Power" : "Rich"}
+      <span>
+        <span className="block font-semibold">Low Power graphics</span>
+        <span className="block text-sm text-muted">
+          A flat cat instead of 3D, to save battery.
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="flex h-8 w-14 shrink-0 items-center rounded-full border border-line bg-line/40 p-1 group-aria-checked:justify-end group-aria-checked:bg-accent"
+      >
+        <span className="size-6 rounded-full bg-foreground group-aria-checked:bg-accent-ink" />
+      </span>
     </button>
   );
 }

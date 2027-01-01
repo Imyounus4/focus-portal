@@ -11,7 +11,7 @@ export function SettingsButton() {
     <>
       <button
         type="button"
-        aria-label="AI Settings"
+        aria-label="Settings"
         onClick={() => setIsOpen(true)}
         className={`${secondaryButton} size-12 px-0!`}
       >

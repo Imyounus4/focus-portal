@@ -1,6 +1,5 @@
 import { Flag, Pause, Play } from "lucide-react";
 import type { TimerState } from "@/lib/timer";
-import { GraphicsModeToggle } from "./graphics-mode";
 import { StatusBadge } from "./status-badge";
 import { card, primaryButton, secondaryButton } from "./styles";
 import { TimerRing } from "./timer-ring";
@@ -39,9 +38,6 @@ export function TimerControls({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Your timer</h2>
-        <div className="mr-auto">
-          <GraphicsModeToggle />
-        </div>
         <StatusBadge status={status} />
       </div>
       {error && (

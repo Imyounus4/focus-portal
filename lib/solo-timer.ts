@@ -32,7 +32,8 @@ export function parseSoloTimer(saved: string | null): SoloTimerState {
       value ?? {};
     const isTimeValid =
       status === "running"
-        ? typeof started_at === "string" && !Number.isNaN(Date.parse(started_at))
+        ? typeof started_at === "string" &&
+          !Number.isNaN(Date.parse(started_at))
         : status === "paused" || status === "stopped";
     if (
       !status ||
@@ -60,4 +61,17 @@ export function soloSeconds(timer: SoloTimerState, now: number): number {
   return timer.target_minutes
     ? Math.min(elapsed, timer.target_minutes * 60)
     : elapsed;
+}
+
+/** When a running countdown reaches its end, as a timestamp. */
+export function soloEndsAt(timer: SoloTimerState): number | null {
+  if (
+    timer.status !== "running" ||
+    !timer.started_at ||
+    !timer.target_minutes
+  ) {
+    return null;
+  }
+  const secondsLeft = timer.target_minutes * 60 - timer.accumulated_seconds;
+  return new Date(timer.started_at).getTime() + secondsLeft * 1000;
 }

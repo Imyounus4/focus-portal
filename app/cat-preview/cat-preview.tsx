@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CozyCatStage } from "@/components/cat/cozy-cat-stage";
+import { GraphicsModeToggle } from "@/components/graphics-mode";
 import { PeerStrip, type StripPeer } from "@/components/peer-strip";
 import { TimerControls } from "@/components/timer-controls";
 import { useNow } from "@/hooks/use-now";
@@ -59,6 +60,7 @@ export function CatPreview() {
         speech={picked.speech}
         hasSounds
       />
+      <GraphicsModeToggle />
       <div role="group" aria-label="Mood" className="flex flex-wrap gap-2">
         {MOODS.map((mood) => (
           <button
