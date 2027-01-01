@@ -27,7 +27,8 @@ export function InstallHint() {
   return (
     <aside
       aria-label="Install on Home Screen"
-      className="border-b border-line bg-surface"
+      // Out of the way in the solo timer's focus view.
+      className="border-b border-line bg-surface [body:has([data-focus-view])_&]:hidden"
     >
       <div className="mx-auto flex max-w-4xl items-center gap-3 py-2 pr-2 pl-5">
         <Share className="size-5 shrink-0 text-accent" aria-hidden="true" />

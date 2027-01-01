@@ -1,35 +1,38 @@
 "use client";
 
 import { Flag, Pause, Play } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { useChime } from "@/hooks/use-chime";
 import { useNow } from "@/hooks/use-now";
 import { useSoloTimer } from "@/hooks/use-solo-timer";
+import { useTabTitle } from "@/hooks/use-tab-title";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { restingMood } from "@/lib/cat-mood";
 import { ROOM_CAT, type CatLook } from "@/lib/cats";
-import { soloSeconds } from "@/lib/solo-timer";
+import { soloEndsAt, soloSeconds } from "@/lib/solo-timer";
 import { formatDuration, sessionProgress } from "@/lib/timer";
-import { CozyCatStage } from "./cat/cozy-cat-stage";
+import { CatRing } from "./cat/cat-ring";
 import { ConfirmAction } from "./confirm-action";
-import { GraphicsModeToggle } from "./graphics-mode";
 import { MyRecaps } from "./my-recaps";
 import { RecapModal } from "./RecapModal";
 import { SoloLength } from "./solo-length";
-import { StatusBadge } from "./status-badge";
 import { card, primaryButton, secondaryButton } from "./styles";
-import { TimerRing } from "./timer-ring";
+import { TopNav } from "./top-nav";
 
 const SPEECH = {
   stopped: "Ready when you are.",
   running: "Shh. We're focusing.",
-  paused: "Enjoy your break. I'll keep your spot warm.",
+  paused: "Enjoy your break. I'll be here.",
 };
 
 type SoloTimerProps = {
   /** Null when signed out. The timer works either way. */
   user: { id: string; look: CatLook } | null;
+  /** Shown below the timer, except while focusing. */
+  children?: ReactNode;
 };
 
-export function SoloTimer({ user }: SoloTimerProps) {
+export function SoloTimer({ user, children }: SoloTimerProps) {
   const now = useNow();
   const { timer, start, pause, reset, setTarget } = useSoloTimer();
   const [isRecapOpen, setIsRecapOpen] = useState(false);
@@ -46,6 +49,21 @@ export function SoloTimer({ user }: SoloTimerProps) {
     target ? { focusedSeconds: seconds, goalMinutes: target } : null,
   );
 
+  const time = formatDuration(target ? target * 60 - seconds : seconds);
+  const speech = isDone ? "Time's up! Well done!" : SPEECH[status];
+
+  useChime(soloEndsAt(timer), target !== null);
+  useWakeLock(isReady && isRunning);
+  useTabTitle(
+    !isReady || status === "stopped"
+      ? null
+      : isDone
+        ? "Time's up!"
+        : isRunning
+          ? time
+          : `Paused ${time}`,
+  );
+
   // Pausing keeps time spent writing the note out of the session.
   function finish() {
     if (status === "running") pause();
@@ -54,34 +72,49 @@ export function SoloTimer({ user }: SoloTimerProps) {
 
   return (
     <>
+      {/* Focus view: while the timer runs, everything else is hidden. */}
+      <div hidden={isRunning}>
+        <TopNav />
+      </div>
+
       <section
         aria-labelledby="solo-title"
-        className={`${card} flex flex-col items-center gap-5`}
+        data-focus-view={isRunning || undefined}
+        className={`flex flex-col items-center gap-4 ${isRunning ? "flex-1 justify-center" : card}`}
       >
-        <div className="flex w-full items-center justify-between gap-3">
-          <h1 id="solo-title" className="text-lg font-semibold">
-            Solo timer
-          </h1>
-          <div className="mr-auto">
-            <GraphicsModeToggle />
-          </div>
-          <StatusBadge status={isDone ? "stopped" : status} />
-        </div>
+        <h1 id="solo-title" className="sr-only">
+          Solo timer
+        </h1>
 
         {isReady && status === "stopped" && (
           <SoloLength target={target} onChange={setTarget} />
         )}
 
-        <TimerRing
-          time={
-            isReady
-              ? formatDuration(target ? target * 60 - seconds : seconds)
-              : "--:--"
-          }
+        <CatRing
+          look={user?.look ?? ROOM_CAT}
+          mood={isDone ? "happy" : restingMood(status, user?.id ?? "", now)}
+          isTimerRunning={isRunning}
+          energyLevel={progress}
           progress={progress}
-          caption={isDone ? "Time's up" : caption}
-          isLarge
+          isFocusing={isRunning}
         />
+
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p
+            role="timer"
+            aria-label="Your time"
+            className={`leading-none font-extrabold tabular-nums ${time.length > 5 ? "text-6xl" : "text-7xl"}`}
+          >
+            {isReady ? time : "--:--"}
+          </p>
+          <p role="status" className="min-h-6 font-semibold text-muted">
+            {isReady && speech}
+          </p>
+          {/* A countdown's ring explains itself. A stopwatch's goes in rounds. */}
+          {isReady && !target && caption && (
+            <p className="text-sm text-muted">{caption}</p>
+          )}
+        </div>
 
         <div className="flex w-full max-w-md flex-col gap-3">
           {!isDone && (
@@ -99,7 +132,7 @@ export function SoloTimer({ user }: SoloTimerProps) {
               {isRunning ? "Pause" : status === "paused" ? "Resume" : "Start"}
             </button>
           )}
-          {status !== "stopped" && (
+          {status !== "stopped" && !isRunning && (
             <div className="grid grid-cols-[1fr_auto] gap-3">
               <button
                 type="button"
@@ -130,18 +163,11 @@ export function SoloTimer({ user }: SoloTimerProps) {
         </div>
       </section>
 
-      <CozyCatStage
-        look={user?.look ?? ROOM_CAT}
-        mood={isDone ? "happy" : restingMood(status, user?.id ?? "", now)}
-        isTimerRunning={isRunning}
-        energyLevel={progress}
-        speech={
-          isReady ? (isDone ? "Time's up! Well done!" : SPEECH[status]) : null
-        }
-        hasSounds
-      />
-
-      {user && <MyRecaps userId={user.id} savedCount={savedCount} />}
+      {/* Hidden, not removed, so the study logs don't load again on a pause. */}
+      <div hidden={isRunning}>
+        {user && <MyRecaps userId={user.id} savedCount={savedCount} />}
+        {children}
+      </div>
 
       <RecapModal
         roomId={null}

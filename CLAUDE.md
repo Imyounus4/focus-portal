@@ -22,6 +22,8 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 ## Solo Timer and Navigation
 - `/` is the solo timer (`components/SoloTimer.tsx`) and works signed out. Stopwatch, 25 min, 50 min or custom. State lives only in `localStorage` as `solo_timer_state` (`status`, `started_at`, `accumulated_seconds`, `target_minutes`), using the elapsed-time rule above. A countdown stops counting at its end. This is separate from the `solo` group session mode.
 - Finishing opens `RecapModal` with `roomId={null}`. Signed-out people can make a quiz only with their own key, and it isn't saved.
+- **Focus view:** while the solo timer runs, only the cat in its ring, the time, Pause and the sound buttons show. Everything else comes back on pause or when time's up. Keep new things out of it. `SoloTimer` renders `TopNav` itself so it can hide it.
+- While it runs, the screen stays awake (`useWakeLock`) and the tab shows the time (`useTabTitle`). A countdown ends with a chime (`useChime`), booked ahead on the sound clock because background tabs slow page timers. It can't play on a locked phone.
 - `TopNav` is on `/`, the dashboard, profile and rooms.
 - The installed app opens on `/` (`start_url` in `public/manifest.json`). Keep the manifest `id` as `/dashboard`: it only identifies the app, and changing it would make existing installs count as a different app.
 - **"From Friends"** in `RecapFeed` is off on every visit: only the user's own study logs show. It is a viewing choice, not a permission: room members can still read each other's recaps.
@@ -43,7 +45,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 - The cat never runs away. When someone finishes early or goes over their break, it looks sad with 💔 in its thought cloud. It cheers up when they join again, or reach the goal.
 - `together`: one shared cat (Mochi) reacts for everyone, without saying who left. `solo`: only that person's own cat reacts.
 - The rules are pure functions in `lib/group-session.ts`, `lib/cat-mood.ts` and `lib/cat-speech.ts`. Cat moods are derived in the browser, never stored.
-- **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
+- **Graphics modes:** `useGraphicsMode()` is `rich` or `low-power`, saved in `localStorage`; the device's Reduce Motion setting picks the first one. The switch is in Settings (the gear). `CozyCatStage` draws `RichScene` or `StaticScene` from the same props (`mood`, `isTimerRunning`, `energyLevel`). Timers, sessions and moods must never depend on the mode.
 - Rich is 3D (React Three Fiber, in `components/cat-3d/`), loaded with `ssr: false` and unmounted in Low Power. `lib/cat-rig.ts` holds the springs and `useCatStateMachine` moves the named parts of `Mochi` in `useFrame` without re-rendering. The model is built from code in `clay.ts`; there are no model files. Keep particles within `MAX_PARTICLES`.
 - The flat `StaticScene` covers while 3D loads, and stays if WebGL is missing or lost.
 - The cat never leaves. Don't add a "ran away" mood: use `sad` with 💔.
@@ -80,7 +82,7 @@ A mobile-first solo and multiplayer focus/study accountability web app (PWA). Us
 ## Lessons
 - The live database was partly set up by hand, so it can be stricter than the migrations. `recaps.ai_summary` was `not null` there, which broke saving quizzes. Don't assume a column is optional.
 - An unexplained refusal on the live site can come from SQL that was run early. Ask for the error code, and list the triggers on the table before guessing.
-- Not yet confirmed on a real iPhone or iPad: 3D smoothness and battery use, Tilt, and sounds. If 3D is heavy, make it lighter.
+- Not yet confirmed on a real iPhone or iPad: 3D smoothness and battery use, Tilt, sounds, the chime, and the screen staying awake. If 3D is heavy, make it lighter.
 
 ## Status (31 December 2026)
 - PR #7 (cat house, group sessions, graphics modes, 3D Mochi, photo quizzes) is merged and live.

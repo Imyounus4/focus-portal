@@ -39,7 +39,11 @@ export function sessionProgress(
   }
   return {
     progress: (seconds % ROUND_SECONDS) / ROUND_SECONDS,
-    caption: `25 min, round ${Math.floor(seconds / ROUND_SECONDS) + 1}`,
+    // Nothing to explain until the timer has started.
+    caption:
+      seconds === 0
+        ? ""
+        : `25 min, round ${Math.floor(seconds / ROUND_SECONDS) + 1}`,
   };
 }
 

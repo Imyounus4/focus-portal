@@ -6,12 +6,13 @@ import { useGeminiKey } from "@/hooks/use-gemini-key";
 import type { FormState } from "@/lib/form-state";
 import { looksLikeGeminiKey } from "@/lib/gemini-key";
 import { FormMessage } from "./form-message";
+import { GraphicsModeToggle } from "./graphics-mode";
 import { primaryButton, secondaryButton } from "./styles";
 import { TextField } from "./text-field";
 
 type SettingsModalProps = { isOpen: boolean; onClose: () => void };
 
-/** Where people can add their own Gemini key. It stays in this browser. */
+/** The graphics mode and their own Gemini key. Both stay in this browser. */
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { key, saveKey } = useGeminiKey();
@@ -58,7 +59,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <h2 id="settings-title" className="text-xl font-bold">
-            AI Settings
+            Settings
           </h2>
           <button
             type="button"
@@ -69,6 +70,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <X className="size-6" aria-hidden="true" />
           </button>
         </div>
+
+        <GraphicsModeToggle />
+        <hr className="border-line" />
 
         <TextField
           name="gemini_key"

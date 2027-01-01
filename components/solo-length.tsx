@@ -9,7 +9,7 @@ import {
 import { TextField } from "./text-field";
 
 const option =
-  "min-h-12 touch-manipulation rounded-full border border-line px-3 text-sm font-bold hover:bg-line aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink";
+  "min-h-11 touch-manipulation rounded-full px-2 text-sm font-bold whitespace-nowrap text-muted hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-ink";
 
 type SoloLengthProps = {
   /** Null for a stopwatch. */
@@ -35,7 +35,7 @@ export function SoloLength({ target, onChange }: SoloLengthProps) {
       <div
         role="group"
         aria-label="Timer type"
-        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        className="grid grid-cols-[auto_1fr_1fr_auto] gap-1 rounded-full border border-line p-1"
       >
         <button
           type="button"
@@ -53,7 +53,8 @@ export function SoloLength({ target, onChange }: SoloLengthProps) {
             onClick={() => choose(minutes)}
             className={option}
           >
-            {minutes} min
+            {minutes}
+            <span className="max-[359px]:sr-only"> min</span>
           </button>
         ))}
         <button
