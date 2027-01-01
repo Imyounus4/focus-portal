@@ -67,6 +67,8 @@ export function useChime(endsAt: number | null, isEnabled: boolean) {
       book();
     }
 
+    // Changing from a session to its break pauses the sound clock on the way.
+    void context.resume().catch(() => {});
     book();
     const check = setTimeout(book, endsAt - Date.now());
     document.addEventListener("visibilitychange", catchUp);

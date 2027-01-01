@@ -1,7 +1,7 @@
 "use client";
 
 import { Target } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { formatMinutes } from "@/lib/duration";
 import { FormMessage } from "./form-message";
 import { ProgressBar } from "./progress-bar";
@@ -13,10 +13,12 @@ type DailyTargetProps = {
   today: { focusedMinutes: number; targetMinutes: number | null } | null;
   /** Returns an error message, or null once saved. */
   onSave: (minutes: number) => Promise<string | null>;
+  /** Shown at the bottom of the card. */
+  children?: ReactNode;
 };
 
 /** Today's focus against a daily target that only this person can see. */
-export function DailyTarget({ today, onSave }: DailyTargetProps) {
+export function DailyTarget({ today, onSave, children }: DailyTargetProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string>();
@@ -106,6 +108,7 @@ export function DailyTarget({ today, onSave }: DailyTargetProps) {
           </div>
         </form>
       )}
+      {children}
     </section>
   );
 }

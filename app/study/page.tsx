@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { MainNav } from "@/components/main-nav";
 import { NamesGate } from "@/components/names/names-gate";
 import { toSavedQuiz } from "@/lib/review";
+import { loadWeek } from "@/lib/week";
 import { createClient } from "@/utils/supabase/server";
 import { ExamCountdown } from "./exam-countdown";
 import { StudyHub } from "./study-hub";
@@ -19,7 +20,7 @@ export default async function StudyPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/study");
 
-  const [goal, recaps] = await Promise.all([
+  const [goal, recaps, week] = await Promise.all([
     supabase
       .from("goals")
       .select("title, target_date, started_at")
@@ -32,6 +33,7 @@ export default async function StudyPage() {
       .not("study_kit", "is", null)
       .order("created_at", { ascending: false })
       .limit(QUIZ_LIMIT),
+    loadWeek(supabase, user.id),
   ]);
   if (goal.error) console.error("Could not load goal:", goal.error.message);
   if (recaps.error) {
@@ -61,7 +63,8 @@ export default async function StudyPage() {
       {quizzes ? (
         <StudyHub
           userId={user.id}
-          quizzes={quizzes}
+          initialQuizzes={quizzes}
+          initialWeek={week}
           initialReviews={reviews ? reviews.data : []}
         />
       ) : (

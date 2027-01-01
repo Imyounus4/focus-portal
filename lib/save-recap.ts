@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/client";
+import { announceCardsChanged } from "./cards-changed";
 import { GEMINI_KEY_HEADER } from "./gemini-key";
 import type { QuizRequest, QuizResponse } from "./recap";
 import { parseStudyKit, type StudyKit } from "./study-kit";
@@ -37,12 +38,15 @@ export async function saveWithQuiz(
   }
 
   // A crash or timeout on the server sends back a page instead of JSON.
-  const result = (await response.json().catch(() => null)) as
-    | QuizResponse
-    | null;
+  const result = (await response
+    .json()
+    .catch(() => null)) as QuizResponse | null;
   if (result && "error" in result) return { error: result.error };
   if (!response.ok || !result) return { error: failed(response.status) };
-  if (!("isGuest" in result)) return { error: null, guestKit: null };
+  if (!("isGuest" in result)) {
+    announceCardsChanged();
+    return { error: null, guestKit: null };
+  }
   const guestKit = parseStudyKit(result.study_kit);
   return guestKit ? { error: null, guestKit } : { error: failed("quiz") };
 }

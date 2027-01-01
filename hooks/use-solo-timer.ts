@@ -63,10 +63,34 @@ export function useSoloTimer() {
         started_at: null,
         accumulated_seconds: soloSeconds(timer, Date.now()),
       }),
+    /** Only once a countdown has ended. */
+    startBreak: () =>
+      write({
+        ...timer,
+        status: "paused",
+        started_at: null,
+        accumulated_seconds: soloSeconds(timer, Date.now()),
+        break_started_at: new Date().toISOString(),
+      }),
+    startNextRound: () =>
+      write({
+        ...timer,
+        status: "running",
+        started_at: new Date().toISOString(),
+        accumulated_seconds: 0,
+        banked_seconds: timer.banked_seconds + timer.accumulated_seconds,
+        round: timer.round + 1,
+        break_started_at: null,
+      }),
+    setNote: (note: string) => write({ ...timer, note }),
     /** Keeps the chosen length for next time. */
     reset: () =>
       write({ ...IDLE_SOLO_TIMER, target_minutes: timer.target_minutes }),
     setTarget: (minutes: number | null) =>
-      write({ ...IDLE_SOLO_TIMER, target_minutes: minutes }),
+      write({
+        ...IDLE_SOLO_TIMER,
+        target_minutes: minutes,
+        note: timer.note,
+      }),
   };
 }

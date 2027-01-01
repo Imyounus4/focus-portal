@@ -15,7 +15,7 @@ type CatRingProps = {
 export function CatRing({ look, mood, progress }: CatRingProps) {
   return (
     // Shrinks on short screens, so the time and buttons fit without scrolling.
-    <div className="relative size-[clamp(9rem,100dvh-26.5rem,18.5rem)] shrink-0">
+    <div className="relative size-[clamp(7.5rem,100dvh-29.5rem,18.5rem)] shrink-0">
       <ProgressRing progress={progress} thickness={4} />
       <CozyCatStage
         look={look}
